@@ -2,6 +2,7 @@ pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs
 
 const state = {
     fileName: 'Untitled Document.pdf',
+    language: 'en-US', // 'en-US' | 'km-KH'
     pages: [],
     pageAnalyses: {},
     currentPage: 0,
@@ -28,6 +29,28 @@ document.addEventListener('DOMContentLoaded', () => {
         updateStatsUI();
     });
 });
+
+// Detect if text contains Khmer Unicode block (U+1780 to U+17FF)
+function containsKhmer(text) {
+    return /[\u1780-\u17FF]/.test(text);
+}
+
+function setLanguage(langCode) {
+    state.language = langCode;
+    const select = document.getElementById('languageSelect');
+    if (select) select.value = langCode;
+}
+
+async function handleLanguageChange() {
+    const select = document.getElementById('languageSelect');
+    state.language = select.value;
+
+    // Re-run analysis immediately if a document is already open
+    if (state.pages.length > 0) {
+        state.pageAnalyses = {};
+        await runProofreadAnalysis();
+    }
+}
 
 function setupDragAndDrop() {
     const dropZone = document.getElementById('dropZone');
@@ -120,8 +143,8 @@ async function handleFileSelection(file) {
             extractedPages.push(pageText);
         }
 
-        const totalChars = extractedPages.join('').trim().length;
-        if (totalChars === 0) {
+        const fullText = extractedPages.join('').trim();
+        if (fullText.length === 0) {
             setLoading(false);
             showToast('This PDF appears to be scanned or image-only with no selectable text.', 'error');
             state.pages = ['[No selectable text found in this PDF. Please upload a text-based PDF or paste your text directly.]'];
@@ -129,6 +152,14 @@ async function handleFileSelection(file) {
             state.pageAnalyses = {};
             renderWorkspace();
             return;
+        }
+
+        // Auto-switch to Khmer if Khmer script is detected
+        if (containsKhmer(fullText)) {
+            setLanguage('km-KH');
+            showToast('Khmer script detected — switched checker to ភាសាខ្មែរ (km-KH).', 'info');
+        } else {
+            setLanguage('en-US');
         }
 
         state.pages = extractedPages;
@@ -160,7 +191,9 @@ function reconstructPageText(items) {
             lines.push(currentLine.trim());
             currentLine = str;
         } else {
-            if (currentLine && !currentLine.endsWith(' ') && !str.startsWith(' ')) {
+            // Avoid inserting artificial spaces between adjacent Khmer glyphs/clusters
+            const isKhmerChunk = containsKhmer(currentLine.slice(-1) + str.slice(0, 1));
+            if (currentLine && !currentLine.endsWith(' ') && !str.startsWith(' ') && !isKhmerChunk) {
                 currentLine += ' ';
             }
             currentLine += str;
@@ -181,12 +214,13 @@ function reconstructPageText(items) {
         if (result.endsWith('-')) {
             result = result.slice(0, -1) + line;
         } else if (result.length > 0 && !result.endsWith('\n')) {
-            const prevEndsSentence = /[.!?]$/.test(result.trim());
+            const prevEndsSentence = /[.!?។]$/.test(result.trim());
             const currStartsCap = /^[A-Z0-9"']/.test(line);
-            if (prevEndsSentence && currStartsCap && line.length > 35) {
+            if (prevEndsSentence && (currStartsCap || containsKhmer(line)) && line.length > 35) {
                 result += '\n\n' + line;
             } else {
-                result += ' ' + line;
+                const joiner = containsKhmer(line) ? '' : ' ';
+                result += joiner + line;
             }
         } else {
             result += line;
@@ -195,12 +229,22 @@ function reconstructPageText(items) {
     return result.trim();
 }
 
-function loadSamplePDF() {
-    state.fileName = 'Quarterly_Project_Proposal_Draft.pdf';
-    state.pages = [
-        `Executive Sumary & Project Overview\n\nOur team are excited to present the new digital transformation strategy for the upcoming fiscal quarter. Over the past six monthes, we have conducted extensive research into customer behavior and market trends. However, there is several critical bottlenecks in our current workflow that prevents us from scaling efficiently.\n\nFirst, our internal communication tools is fragmented across multiple platforms. This lead to frequent misunderstandings and delayed deliverables. By consolidating our operations into a unified cloud workspace, we can significantly improve team productivity and reduce operational overhead.\n\nFurthermore, we must ensure that all client-facing documentation are thoroughly reviewed before publication. A single embarassing typo can undermine our credibility and negatively impact client trust. Implementing an automated proofreading workflow will help us maintain the highest standards of professionalism.`,
-        `Budget Allocation & Implementation Timeline\n\nThe total estimated budget for this initiative is $45,000, which cover software licensing, staff training, and infrastructure upgrades. We believes that the return on investment will be realized within the first eight months of deployment.\n\nDuring Phase One, the engineering department will migrate existing databases to the new server architecture. Their going to need approximately three weeks to complete this transition without disrupting daily business operations. Once the migration is finalized, all employees will attend mandatory onboarding workshops.\n\nIn conclusion, this proposal offers a practical and cost-effective solution to our most pressing operational challenges. We look forward to discussing these recommendations with the executive board and receiving your approval to proceed.`
-    ];
+function loadSamplePDF(lang = 'en-US') {
+    setLanguage(lang);
+
+    if (lang === 'km-KH') {
+        state.fileName = 'គំរូរបាយការណ៍គម្រោង_Khmer.pdf';
+        state.pages = [
+            `សេចក្តីផ្តើម និងទិដ្ឋភាពទូទៅនៃគម្រោង\n\nក្រុមការងាររបស់យើងមានសេចក្តីសោមនស្សរីករាយក្នុងការបង្ហាញអំពីយុទ្ធសាស្ត្រអភិវឌ្ឍន៍ឌីជីថលថ្មីសម្រាប់ត្រីមាសខាងមុខ។ ក្នុងរយៈពេលប្រាំមួយខែកន្លងមកនេះ យើងបានធ្វើការស្រាវជ្រាវយ៉ាងល្អិតល្អន់ទៅលើតម្រូវការរបស់អ្នកប្រើប្រាស់ និងនិន្នាការទីផ្សារបច្ចុប្បន្ន។\n\nទោះជាយ៉ាងណាក៏ដោយ យើងនៅតែជួបប្រទះបញ្ហាប្រឈមមួយចំនួននៅក្នុងដំណើរការការងារប្រចាំថ្ងៃ ដូចជាការប្រើប្រាស់ពាក្យពេចន៍ និងអក្ខរាវិរុទ្ធមិនទាន់មានភាពឯកភាពគ្នានៅឡើយ ។ ការកែលម្អប្រព័ន្ធត្រួតពិនិត្យអត្ថបទនឹងជួយបង្កើនប្រសិទ្ធភាពការងារ និងភាពត្រឹមត្រូវនៃឯកសារផ្លូវការរបស់ស្ថាប័ន។`
+        ];
+    } else {
+        state.fileName = 'Quarterly_Project_Proposal_Draft.pdf';
+        state.pages = [
+            `Executive Sumary & Project Overview\n\nOur team are excited to present the new digital transformation strategy for the upcoming fiscal quarter. Over the past six monthes, we have conducted extensive research into customer behavior and market trends. However, there is several critical bottlenecks in our current workflow that prevents us from scaling efficiently.\n\nFirst, our internal communication tools is fragmented across multiple platforms. This lead to frequent misunderstandings and delayed deliverables. By consolidating our operations into a unified cloud workspace, we can significantly improve team productivity and reduce operational overhead.\n\nFurthermore, we must ensure that all client-facing documentation are thoroughly reviewed before publication. A single embarassing typo can undermine our credibility and negatively impact client trust. Implementing an automated proofreading workflow will help us maintain the highest standards of professionalism.`,
+            `Budget Allocation & Implementation Timeline\n\nThe total estimated budget for this initiative is $45,000, which cover software licensing, staff training, and infrastructure upgrades. We believes that the return on investment will be realized within the first eight months of deployment.\n\nDuring Phase One, the engineering department will migrate existing databases to the new server architecture. Their going to need approximately three weeks to complete this transition without disrupting daily business operations. Once the migration is finalized, all employees will attend mandatory onboarding workshops.\n\nIn conclusion, this proposal offers a practical and cost-effective solution to our most pressing operational challenges. We look forward to discussing these recommendations with the executive board and receiving your approval to proceed.`
+        ];
+    }
+
     state.currentPage = 0;
     state.pageAnalyses = {};
     switchToWorkspace();
@@ -211,10 +255,17 @@ function loadSamplePDF() {
 function submitDirectText() {
     const input = document.getElementById('directTextInput').value.trim();
     if (!input) {
-        showToast('Please enter or paste some English text first.', 'warning');
+        showToast('Please enter or paste some text first.', 'warning');
         return;
     }
-    state.fileName = 'Pasted_Text_Document.txt';
+
+    if (containsKhmer(input)) {
+        setLanguage('km-KH');
+    } else {
+        setLanguage('en-US');
+    }
+
+    state.fileName = state.language === 'km-KH' ? 'Khmer_Text_Document.txt' : 'Pasted_Text_Document.txt';
     state.pages = [input];
     state.currentPage = 0;
     state.pageAnalyses = {};
@@ -224,20 +275,22 @@ function submitDirectText() {
 }
 
 // ==========================================
-// FREE LANGUAGETOOL API PROOFREADING ENGINE
+// FREE LANGUAGETOOL API (ENGLISH & KHMER)
 // ==========================================
 async function runProofreadAnalysis() {
     const pageIdx = state.currentPage;
     const text = state.pages[pageIdx];
 
-    if (!text || text.trim().length < 3) {
+    if (!text || text.trim().length < 2) {
         showToast('Not enough text on this page to analyze.', 'warning');
         return;
     }
 
     if (state.isAnalyzing) return;
     state.isAnalyzing = true;
-    setLoading(true, `Proofreading Page ${pageIdx + 1}...`, 'Checking spelling, grammar, and style via LanguageTool Free API.');
+
+    const langLabel = state.language === 'km-KH' ? 'Khmer (km-KH)' : 'English (en-US)';
+    setLoading(true, `Proofreading Page ${pageIdx + 1} (${langLabel})...`, 'Checking spelling, spacing, and grammar rules via LanguageTool Free API.');
 
     try {
         const textToCheck = text.slice(0, 19500);
@@ -247,7 +300,7 @@ async function runProofreadAnalysis() {
 
         const params = new URLSearchParams();
         params.append('text', textToCheck);
-        params.append('language', 'en-US');
+        params.append('language', state.language);
 
         const response = await fetch('https://api.languagetool.org/v2/check', {
             method: 'POST',
@@ -299,8 +352,8 @@ async function runProofreadAnalysis() {
             });
         });
 
-        const wordCount = Math.max(1, textToCheck.trim().split(/\s+/).length);
-        const errorRatio = validIssues.length / wordCount;
+        const wordCount = countWords(textToCheck);
+        const errorRatio = validIssues.length / Math.max(1, wordCount);
         const computedScore = Math.max(40, Math.min(100, Math.round(100 - errorRatio * 250)));
 
         state.pageAnalyses[pageIdx] = {
@@ -321,6 +374,22 @@ async function runProofreadAnalysis() {
         setLoading(false);
         renderWorkspace();
     }
+}
+
+// Accurate word counting for both space-separated English and unspaced Khmer
+function countWords(text) {
+    const trimmed = text.trim();
+    if (!trimmed) return 0;
+
+    if (typeof Intl !== 'undefined' && Intl.Segmenter && containsKhmer(trimmed)) {
+        const segmenter = new Intl.Segmenter('km', { granularity: 'word' });
+        let count = 0;
+        for (const seg of segmenter.segment(trimmed)) {
+            if (seg.isWordLike) count++;
+        }
+        return count;
+    }
+    return trimmed.split(/\s+/).length;
 }
 
 // ==========================================
@@ -408,7 +477,7 @@ function setEditorMode(mode) {
 
 function updateStatsUI() {
     const allText = state.pages.join(' ').trim();
-    const wordCount = allText ? allText.split(/\s+/).length : 0;
+    const wordCount = countWords(allText);
     document.getElementById('statWords').textContent = wordCount.toLocaleString();
     document.getElementById('statPages').textContent = state.pages.length;
 
@@ -596,13 +665,13 @@ function renderSuggestionsSidebar() {
                 ${isAccepted ? '<span class="text-xs font-semibold text-emerald-600 flex items-center gap-1"><i class="fa-solid fa-circle-check"></i> Applied</span>' : ''}
             </div>
 
-            <div class="flex flex-wrap items-center gap-2 text-sm my-2 bg-slate-50 p-2.5 rounded-lg border border-slate-100">
+            <div class="flex flex-wrap items-center gap-2 text-sm my-2 bg-slate-50 p-2.5 rounded-lg border border-slate-100 khmer-text">
                 <span class="line-through text-red-600/90 bg-red-50 px-1.5 py-0.5 rounded font-medium break-words">${escapeHtml(issue.original)}</span>
                 <i class="fa-solid fa-arrow-right text-slate-400 text-xs"></i>
                 <span class="text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded font-semibold break-words">${escapeHtml(issue.suggestion)}</span>
             </div>
 
-            <p class="text-xs text-slate-600 leading-relaxed mb-3">
+            <p class="text-xs text-slate-600 leading-relaxed mb-3 khmer-text">
                 ${escapeHtml(issue.explanation)}
             </p>
 
