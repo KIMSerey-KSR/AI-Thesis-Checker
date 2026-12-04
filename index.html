@@ -57,10 +57,9 @@
 
             <!-- Right Controls: Language Selector + Action Toolbar -->
             <div class="flex items-center gap-2 sm:gap-3">
-                <!-- Language Switcher (LanguageTool uses 'km' for Khmer) -->
                 <select id="languageSelect" onchange="handleLanguageChange()" class="px-2.5 py-2 text-xs sm:text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200/80 border border-slate-200 rounded-lg outline-hidden cursor-pointer transition">
                     <option value="en-US">English (US)</option>
-                    <option value="km">ភាសាខ្មែរ (Khmer)</option>
+                    <option value="km">ភាសាខ្មែរ (Khmer Free Local)</option>
                 </select>
 
                 <!-- Action Toolbar (Visible when document is loaded) -->
@@ -113,13 +112,13 @@
         <section id="uploadSection" class="max-w-3xl mx-auto my-6 sm:my-12 transition-all">
             <div class="text-center mb-8">
                 <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-brand-50 text-brand-700 border border-brand-100 mb-3">
-                    <i class="fa-solid fa-check-circle"></i> 100% Free • English & Khmer Support
+                    <i class="fa-solid fa-check-circle"></i> 100% Free • GitHub Pages Ready
                 </span>
                 <h2 class="text-2xl sm:text-4xl font-bold text-slate-900 tracking-tight">
                     Polish your PDF documents in seconds.
                 </h2>
                 <p class="text-slate-600 mt-3 text-sm sm:text-base max-w-xl mx-auto">
-                    Upload an English or Khmer PDF to extract text, detect spelling and grammar issues, and apply one-click corrections.
+                    Upload an English or Khmer PDF to extract text, detect spelling and spacing issues, and apply one-click corrections.
                 </p>
             </div>
 
@@ -246,9 +245,9 @@
                     <!-- Color Legend Bar -->
                     <div class="px-4 sm:px-6 py-2 bg-white border-b border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
                         <div class="flex items-center gap-4">
-                            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-red-500"></span> Spelling</span>
-                            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span> Grammar</span>
-                            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span> Word Choice / Style</span>
+                            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-red-500"></span> Spelling / Punctuation</span>
+                            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span> Grammar / Spacing</span>
+                            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span> Word Choice / Repetition</span>
                         </div>
                         <span class="text-[11px] text-slate-400 hidden sm:inline">Click any highlighted phrase to inspect</span>
                     </div>
@@ -257,8 +256,8 @@
                     <div class="relative min-h-[420px] max-h-[650px] overflow-y-auto p-6 sm:p-8 bg-white">
                         <div id="loadingOverlay" class="hidden absolute inset-0 bg-white/90 backdrop-blur-xs z-20 flex flex-col items-center justify-center p-6 text-center">
                             <div class="w-12 h-12 border-4 border-brand-100 border-t-brand-600 rounded-full animate-spin mb-4"></div>
-                            <h4 id="loadingTitle" class="text-base font-semibold text-slate-900">Analyzing Grammar & Spelling...</h4>
-                            <p id="loadingSubtitle" class="text-xs text-slate-500 mt-1 max-w-xs">Checking text via LanguageTool Free API.</p>
+                            <h4 id="loadingTitle" class="text-base font-semibold text-slate-900">Analyzing Text...</h4>
+                            <p id="loadingSubtitle" class="text-xs text-slate-500 mt-1 max-w-xs">Checking spelling, spacing, and formatting.</p>
                         </div>
 
                         <div id="highlightedDocumentView" class="font-serif text-[15px] sm:text-base leading-relaxed text-slate-800 whitespace-pre-wrap selection:bg-brand-100 khmer-text"></div>
@@ -319,8 +318,8 @@
     <!-- Footer -->
     <footer class="border-t border-slate-200 bg-white py-4 mt-auto">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
-            <p>LexiProof — Free English & Khmer PDF Proofreading</p>
-            <p>Client-side PDF.js extraction • Powered by LanguageTool Free API</p>
+            <p>LexiProof — Free English & Khmer PDF Proofreader</p>
+            <p>PDF.js • LanguageTool Free API (EN) • Local Khmer Engine (KM)</p>
         </div>
     </footer>
 
