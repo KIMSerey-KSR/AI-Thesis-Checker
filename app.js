@@ -2,7 +2,7 @@ pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs
 
 const state = {
     fileName: 'Untitled Document.pdf',
-    language: 'en-US', // 'en-US' | 'km-KH'
+    language: 'en-US', // 'en-US' | 'km'
     pages: [],
     pageAnalyses: {},
     currentPage: 0,
@@ -30,22 +30,27 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 });
 
-// Detect if text contains Khmer Unicode block (U+1780 to U+17FF)
 function containsKhmer(text) {
     return /[\u1780-\u17FF]/.test(text);
 }
 
+function normalizeLanguageCode(langCode) {
+    if (!langCode) return 'en-US';
+    if (langCode === 'km-KH' || langCode === 'km') return 'km';
+    return langCode;
+}
+
 function setLanguage(langCode) {
-    state.language = langCode;
+    const normalized = normalizeLanguageCode(langCode);
+    state.language = normalized;
     const select = document.getElementById('languageSelect');
-    if (select) select.value = langCode;
+    if (select) select.value = normalized;
 }
 
 async function handleLanguageChange() {
     const select = document.getElementById('languageSelect');
-    state.language = select.value;
+    setLanguage(select.value);
 
-    // Re-run analysis immediately if a document is already open
     if (state.pages.length > 0) {
         state.pageAnalyses = {};
         await runProofreadAnalysis();
@@ -154,10 +159,9 @@ async function handleFileSelection(file) {
             return;
         }
 
-        // Auto-switch to Khmer if Khmer script is detected
         if (containsKhmer(fullText)) {
-            setLanguage('km-KH');
-            showToast('Khmer script detected — switched checker to ភាសាខ្មែរ (km-KH).', 'info');
+            setLanguage('km');
+            showToast('Khmer script detected — switched checker to ភាសាខ្មែរ (km).', 'info');
         } else {
             setLanguage('en-US');
         }
@@ -191,7 +195,6 @@ function reconstructPageText(items) {
             lines.push(currentLine.trim());
             currentLine = str;
         } else {
-            // Avoid inserting artificial spaces between adjacent Khmer glyphs/clusters
             const isKhmerChunk = containsKhmer(currentLine.slice(-1) + str.slice(0, 1));
             if (currentLine && !currentLine.endsWith(' ') && !str.startsWith(' ') && !isKhmerChunk) {
                 currentLine += ' ';
@@ -232,7 +235,7 @@ function reconstructPageText(items) {
 function loadSamplePDF(lang = 'en-US') {
     setLanguage(lang);
 
-    if (lang === 'km-KH') {
+    if (normalizeLanguageCode(lang) === 'km') {
         state.fileName = 'គំរូរបាយការណ៍គម្រោង_Khmer.pdf';
         state.pages = [
             `សេចក្តីផ្តើម និងទិដ្ឋភាពទូទៅនៃគម្រោង\n\nក្រុមការងាររបស់យើងមានសេចក្តីសោមនស្សរីករាយក្នុងការបង្ហាញអំពីយុទ្ធសាស្ត្រអភិវឌ្ឍន៍ឌីជីថលថ្មីសម្រាប់ត្រីមាសខាងមុខ។ ក្នុងរយៈពេលប្រាំមួយខែកន្លងមកនេះ យើងបានធ្វើការស្រាវជ្រាវយ៉ាងល្អិតល្អន់ទៅលើតម្រូវការរបស់អ្នកប្រើប្រាស់ និងនិន្នាការទីផ្សារបច្ចុប្បន្ន។\n\nទោះជាយ៉ាងណាក៏ដោយ យើងនៅតែជួបប្រទះបញ្ហាប្រឈមមួយចំនួននៅក្នុងដំណើរការការងារប្រចាំថ្ងៃ ដូចជាការប្រើប្រាស់ពាក្យពេចន៍ និងអក្ខរាវិរុទ្ធមិនទាន់មានភាពឯកភាពគ្នានៅឡើយ ។ ការកែលម្អប្រព័ន្ធត្រួតពិនិត្យអត្ថបទនឹងជួយបង្កើនប្រសិទ្ធភាពការងារ និងភាពត្រឹមត្រូវនៃឯកសារផ្លូវការរបស់ស្ថាប័ន។`
@@ -260,12 +263,12 @@ function submitDirectText() {
     }
 
     if (containsKhmer(input)) {
-        setLanguage('km-KH');
+        setLanguage('km');
     } else {
         setLanguage('en-US');
     }
 
-    state.fileName = state.language === 'km-KH' ? 'Khmer_Text_Document.txt' : 'Pasted_Text_Document.txt';
+    state.fileName = state.language === 'km' ? 'Khmer_Text_Document.txt' : 'Pasted_Text_Document.txt';
     state.pages = [input];
     state.currentPage = 0;
     state.pageAnalyses = {};
@@ -289,18 +292,24 @@ async function runProofreadAnalysis() {
     if (state.isAnalyzing) return;
     state.isAnalyzing = true;
 
-    const langLabel = state.language === 'km-KH' ? 'Khmer (km-KH)' : 'English (en-US)';
+    const langToSend = normalizeLanguageCode(state.language);
+    const langLabel = langToSend === 'km' ? 'Khmer (km)' : 'English (en-US)';
     setLoading(true, `Proofreading Page ${pageIdx + 1} (${langLabel})...`, 'Checking spelling, spacing, and grammar rules via LanguageTool Free API.');
 
     try {
-        const textToCheck = text.slice(0, 19500);
-        if (text.length > 19500) {
+        const cleanText = text.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFD]/g, ' ').trim();
+        if (!cleanText) {
+            throw new Error('No readable characters found to check.');
+        }
+
+        const textToCheck = cleanText.slice(0, 19500);
+        if (cleanText.length > 19500) {
             showToast('Page truncated to 19,500 characters for free tier check.', 'warning');
         }
 
         const params = new URLSearchParams();
         params.append('text', textToCheck);
-        params.append('language', state.language);
+        params.append('language', langToSend);
 
         const response = await fetch('https://api.languagetool.org/v2/check', {
             method: 'POST',
@@ -315,7 +324,12 @@ async function runProofreadAnalysis() {
             throw new Error('Rate limit reached. Please wait 30 seconds and try again.');
         }
         if (!response.ok) {
-            throw new Error(`LanguageTool API error (${response.status})`);
+            let detail = '';
+            try {
+                const errJson = await response.json();
+                detail = errJson.message ? ` — ${errJson.message}` : '';
+            } catch (_) {}
+            throw new Error(`LanguageTool API error (${response.status})${detail}`);
         }
 
         const data = await response.json();
@@ -376,7 +390,6 @@ async function runProofreadAnalysis() {
     }
 }
 
-// Accurate word counting for both space-separated English and unspaced Khmer
 function countWords(text) {
     const trimmed = text.trim();
     if (!trimmed) return 0;
