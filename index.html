@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LexiProof — Free English PDF Proofreader & Word Corrector</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Merriweather -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Merriweather:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- PDF.js via CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Merriweather', 'serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Custom Stylesheet -->
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen flex flex-col">
+
+    <!-- Toast Notification Container -->
+    <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Top Navigation Bar -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl bg-brand-600 text-white flex items-center justify-center shadow-sm">
+                    <i class="fa-solid fa-spell-check text-lg"></i>
+                </div>
+                <div>
+                    <h1 class="text-lg font-bold tracking-tight text-slate-900 leading-none">LexiProof</h1>
+                    <p class="text-xs text-slate-500 mt-0.5 hidden sm:block">Free English PDF Proofreader & Word Corrector</p>
+                </div>
+            </div>
+
+            <!-- Action Toolbar -->
+            <div id="headerActions" class="hidden flex-wrap items-center gap-2 sm:gap-3">
+                <button onclick="resetApp()" class="px-3 py-2 text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200/80 rounded-lg transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-file-arrow-up"></i>
+                    <span class="hidden md:inline">New Document</span>
+                </button>
+
+                <button id="recheckBtn" onclick="runProofreadAnalysis()" class="px-3 py-2 text-xs sm:text-sm font-medium text-brand-700 bg-brand-50 hover:bg-brand-100 border border-brand-200 rounded-lg transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i>
+                    <span>Re-Analyze</span>
+                </button>
+
+                <div class="h-5 w-px bg-slate-200 hidden sm:block"></div>
+
+                <button onclick="copyCorrectedText()" class="px-3 py-2 text-xs sm:text-sm font-medium text-slate-700 bg-white hover:bg-slate-50 border border-slate-300 rounded-lg shadow-xs transition flex items-center gap-1.5">
+                    <i class="fa-regular fa-copy"></i>
+                    <span class="hidden sm:inline">Copy Text</span>
+                </button>
+
+                <div class="relative inline-block text-left" id="exportDropdownWrapper">
+                    <button onclick="toggleExportMenu()" class="px-3.5 py-2 text-xs sm:text-sm font-medium text-white bg-brand-600 hover:bg-brand-700 rounded-lg shadow-xs transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-download"></i>
+                        <span>Export</span>
+                        <i class="fa-solid fa-chevron-down text-[10px] ml-0.5"></i>
+                    </button>
+                    <div id="exportMenu" class="hidden origin-top-right absolute right-0 mt-2 w-48 rounded-xl shadow-lg bg-white ring-1 ring-slate-200 divide-y divide-slate-100 z-40">
+                        <div class="py-1">
+                            <button onclick="exportDocument('txt')" class="w-full text-left px-4 py-2.5 text-sm text-slate-700 hover:bg-slate-50 flex items-center gap-2.5">
+                                <i class="fa-regular fa-file-lines text-slate-400"></i>
+                                Download as .TXT
+                            </button>
+                            <button onclick="exportDocument('md')" class="w-full text-left px-4 py-2.5 text-sm text-slate-700 hover:bg-slate-50 flex items-center gap-2.5">
+                                <i class="fa-brands fa-markdown text-slate-400"></i>
+                                Download as .MD
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+        <!-- 1. UPLOAD & INITIAL INPUT VIEW -->
+        <section id="uploadSection" class="max-w-3xl mx-auto my-6 sm:my-12 transition-all">
+            <div class="text-center mb-8">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-brand-50 text-brand-700 border border-brand-100 mb-3">
+                    <i class="fa-solid fa-check-circle"></i> 100% Free • No API Key Required
+                </span>
+                <h2 class="text-2xl sm:text-4xl font-bold text-slate-900 tracking-tight">
+                    Polish your PDF documents in seconds.
+                </h2>
+                <p class="text-slate-600 mt-3 text-sm sm:text-base max-w-xl mx-auto">
+                    Upload any English PDF to extract text, detect spelling errors, fix grammar issues, and enhance vocabulary with instant one-click corrections.
+                </p>
+            </div>
+
+            <!-- Drag and Drop Box -->
+            <div id="dropZone" class="bg-white border-2 border-dashed border-slate-300 hover:border-brand-500 rounded-2xl p-8 sm:p-12 text-center transition-all cursor-pointer shadow-xs group">
+                <input type="file" id="pdfFileInput" accept="application/pdf" class="hidden">
+                <div class="w-16 h-16 rounded-2xl bg-brand-50 text-brand-600 group-hover:scale-105 transition-transform mx-auto flex items-center justify-center mb-4">
+                    <i class="fa-solid fa-file-pdf text-3xl"></i>
+                </div>
+                <h3 class="text-lg font-semibold text-slate-900">Drop your PDF file here</h3>
+                <p class="text-sm text-slate-500 mt-1 mb-5">or click to browse from your computer (supports multi-page PDFs)</p>
+                <div class="flex flex-wrap items-center justify-center gap-3">
+                    <button type="button" onclick="document.getElementById('pdfFileInput').click()" class="px-5 py-2.5 bg-brand-600 hover:bg-brand-700 text-white font-medium text-sm rounded-xl shadow-xs transition">
+                        Select PDF File
+                    </button>
+                    <button type="button" onclick="event.stopPropagation(); loadSamplePDF();" class="px-5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium text-sm rounded-xl transition flex items-center gap-2">
+                        <i class="fa-solid fa-flask text-brand-600"></i>
+                        Load Sample PDF Text
+                    </button>
+                </div>
+            </div>
+
+            <!-- Divider -->
+            <div class="relative my-8">
+                <div class="absolute inset-0 flex items-center">
+                    <div class="w-full border-t border-slate-200"></div>
+                </div>
+                <div class="relative flex justify-center text-xs uppercase">
+                    <span class="bg-slate-50 px-3 text-slate-400 font-semibold tracking-wider">Or paste text directly</span>
+                </div>
+            </div>
+
+            <!-- Direct Paste Box -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs">
+                <label for="directTextInput" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2">
+                    Paste or type English text to proofread
+                </label>
+                <textarea id="directTextInput" rows="4" class="w-full rounded-xl border border-slate-200 p-3 text-sm text-slate-800 focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-hidden transition resize-y" placeholder="Paste an essay, email, or report paragraph here to check spelling and grammar..."></textarea>
+                <div class="mt-3 flex justify-end">
+                    <button onclick="submitDirectText()" class="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white text-sm font-medium rounded-xl transition flex items-center gap-2">
+                        <span>Proofread Text</span>
+                        <i class="fa-solid fa-arrow-right text-xs"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. WORKSPACE & PROOFREADING VIEW -->
+        <section id="workspaceSection" class="hidden space-y-6">
+
+            <!-- Document Stats Bar -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+                <div class="bg-white p-4 rounded-xl border border-slate-200/80 shadow-2xs flex items-center gap-3.5">
+                    <div class="w-10 h-10 rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-align-left"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs font-medium text-slate-500">Total Words</p>
+                        <p id="statWords" class="text-xl font-bold text-slate-900">0</p>
+                    </div>
+                </div>
+
+                <div class="bg-white p-4 rounded-xl border border-slate-200/80 shadow-2xs flex items-center gap-3.5">
+                    <div class="w-10 h-10 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+                        <i class="fa-regular fa-file-pdf"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs font-medium text-slate-500">Document Pages</p>
+                        <p id="statPages" class="text-xl font-bold text-slate-900">1</p>
+                    </div>
+                </div>
+
+                <div class="bg-white p-4 rounded-xl border border-slate-200/80 shadow-2xs flex items-center gap-3.5">
+                    <div class="w-10 h-10 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-triangle-exclamation"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs font-medium text-slate-500">Issues Found</p>
+                        <p id="statIssues" class="text-xl font-bold text-slate-900">0</p>
+                    </div>
+                </div>
+
+                <div class="bg-white p-4 rounded-xl border border-slate-200/80 shadow-2xs flex items-center gap-3.5">
+                    <div class="w-10 h-10 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-award"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs font-medium text-slate-500">Clarity Score</p>
+                        <div class="flex items-baseline gap-1.5">
+                            <p id="statScore" class="text-xl font-bold text-slate-900">--</p>
+                            <span id="statScoreLabel" class="text-xs font-medium text-emerald-600"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Two-Column Editor & Suggestions Layout -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+                <!-- LEFT COLUMN: Document Viewer & Editor -->
+                <div class="lg:col-span-7 bg-white rounded-2xl paper-sheet overflow-hidden flex flex-col">
+                    <div class="px-4 sm:px-6 py-3.5 bg-slate-50/80 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+                        <div class="flex items-center gap-2 min-w-0">
+                            <i class="fa-solid fa-file-lines text-brand-600"></i>
+                            <h3 id="docTitle" class="font-semibold text-sm text-slate-800 truncate max-w-[180px] sm:max-w-xs">Document.pdf</h3>
+                        </div>
+
+                        <div class="flex items-center gap-2">
+                            <div class="inline-flex rounded-lg bg-slate-200/70 p-0.5 text-xs font-medium">
+                                <button id="viewModeHighlightBtn" onclick="setEditorMode('highlight')" class="px-2.5 py-1 rounded-md bg-white text-slate-900 shadow-2xs transition">
+                                    Highlights
+                                </button>
+                                <button id="viewModeEditBtn" onclick="setEditorMode('edit')" class="px-2.5 py-1 rounded-md text-slate-600 hover:text-slate-900 transition">
+                                    Edit Text
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Color Legend Bar -->
+                    <div class="px-4 sm:px-6 py-2 bg-white border-b border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+                        <div class="flex items-center gap-4">
+                            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-red-500"></span> Spelling</span>
+                            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span> Grammar</span>
+                            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span> Word Choice / Style</span>
+                        </div>
+                        <span class="text-[11px] text-slate-400 hidden sm:inline">Click any highlighted phrase to inspect</span>
+                    </div>
+
+                    <!-- Document Content Canvas -->
+                    <div class="relative min-h-[420px] max-h-[650px] overflow-y-auto p-6 sm:p-8 bg-white">
+                        <div id="loadingOverlay" class="hidden absolute inset-0 bg-white/90 backdrop-blur-xs z-20 flex flex-col items-center justify-center p-6 text-center">
+                            <div class="w-12 h-12 border-4 border-brand-100 border-t-brand-600 rounded-full animate-spin mb-4"></div>
+                            <h4 id="loadingTitle" class="text-base font-semibold text-slate-900">Analyzing English Grammar & Spelling...</h4>
+                            <p id="loadingSubtitle" class="text-xs text-slate-500 mt-1 max-w-xs">Checking every sentence via LanguageTool free proofreading engine.</p>
+                        </div>
+
+                        <div id="highlightedDocumentView" class="font-serif text-[15px] sm:text-base leading-relaxed text-slate-800 whitespace-pre-wrap selection:bg-brand-100"></div>
+
+                        <textarea id="rawDocumentEditor" class="hidden w-full h-[460px] font-serif text-[15px] sm:text-base leading-relaxed text-slate-800 border border-slate-200 rounded-xl p-4 focus:ring-2 focus:ring-brand-500 outline-hidden resize-y"></textarea>
+                    </div>
+
+                    <!-- Page Navigation Footer -->
+                    <div class="px-4 sm:px-6 py-3 bg-slate-50 border-t border-slate-200 flex items-center justify-between">
+                        <button id="prevPageBtn" onclick="changePage(-1)" disabled class="px-3 py-1.5 text-xs font-medium rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-chevron-left"></i> Previous Page
+                        </button>
+
+                        <span id="pageIndicator" class="text-xs font-semibold text-slate-600">
+                            Page 1 of 1
+                        </span>
+
+                        <button id="nextPageBtn" onclick="changePage(1)" disabled class="px-3 py-1.5 text-xs font-medium rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition flex items-center gap-1.5">
+                            Next Page <i class="fa-solid fa-chevron-right"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- RIGHT COLUMN: Suggestions Sidebar -->
+                <div class="lg:col-span-5 bg-white rounded-2xl paper-sheet flex flex-col max-h-[790px]">
+                    <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between gap-2 bg-slate-50/80 rounded-t-2xl">
+                        <div>
+                            <h3 class="font-bold text-slate-900 text-sm sm:text-base flex items-center gap-2">
+                                <span>Suggested Corrections</span>
+                                <span id="pendingBadge" class="px-2 py-0.5 text-xs font-bold rounded-full bg-brand-100 text-brand-700">0</span>
+                            </h3>
+                            <p class="text-xs text-slate-500 mt-0.5">Review and apply changes to current page</p>
+                        </div>
+
+                        <button id="acceptAllBtn" onclick="acceptAllCorrections()" class="hidden px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-lg shadow-2xs transition flex items-center gap-1.5 shrink-0">
+                            <i class="fa-solid fa-check-double"></i>
+                            <span>Accept All</span>
+                        </button>
+                    </div>
+
+                    <!-- Category Filter Pills -->
+                    <div class="px-4 py-2.5 border-b border-slate-100 flex items-center gap-1.5 overflow-x-auto text-xs">
+                        <button onclick="filterSuggestions('all')" id="filter-all" class="filter-pill px-2.5 py-1 rounded-md font-medium bg-slate-800 text-white transition">All</button>
+                        <button onclick="filterSuggestions('spelling')" id="filter-spelling" class="filter-pill px-2.5 py-1 rounded-md font-medium text-slate-600 hover:bg-slate-100 transition">Spelling</button>
+                        <button onclick="filterSuggestions('grammar')" id="filter-grammar" class="filter-pill px-2.5 py-1 rounded-md font-medium text-slate-600 hover:bg-slate-100 transition">Grammar</button>
+                        <button onclick="filterSuggestions('style')" id="filter-style" class="filter-pill px-2.5 py-1 rounded-md font-medium text-slate-600 hover:bg-slate-100 transition">Word Choice</button>
+                    </div>
+
+                    <!-- Suggestions List Container -->
+                    <div id="suggestionsList" class="p-4 overflow-y-auto space-y-3 flex-1 min-h-[360px]"></div>
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-slate-200 bg-white py-4 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+            <p>LexiProof — Free English Proofreading & PDF Document Polishing</p>
+            <p>Client-side PDF.js extraction • Powered by LanguageTool Free API</p>
+        </div>
+    </footer>
+
+    <!-- Application Script -->
+    <script src="app.js"></script>
+</body>
+</html>
