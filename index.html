@@ -3,14 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>LexiProof — AI English PDF Proofreader & Word Corrector</title>
+    <title>LexiProof — Free English PDF Proofreader & Word Corrector</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Inter & Merriweather for editorial feel -->
+    <!-- Google Fonts: Inter & Merriweather -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Merriweather:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
-    <!-- Font Awesome for Crisp Icons -->
+    <!-- Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <!-- PDF.js via CDN -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
@@ -35,93 +35,28 @@
             }
         }
     </script>
-    <style>
-        /* Custom Scrollbar for clean editorial look */
-        ::-webkit-scrollbar {
-            width: 6px;
-            height: 6px;
-        }
-        ::-webkit-scrollbar-track {
-            background: #f8fafc;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: #cbd5e1;
-            border-radius: 9999px;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: #94a3b8;
-        }
-
-        /* Interactive Highlight Styles */
-        .hl-span {
-            cursor: pointer;
-            border-radius: 4px;
-            padding: 1px 3px;
-            transition: all 0.15s ease-in-out;
-            position: relative;
-        }
-        .hl-spelling {
-            background-color: #fee2e2;
-            border-bottom: 2px solid #ef4444;
-            color: #991b1b;
-        }
-        .hl-spelling:hover, .hl-spelling.active-hl {
-            background-color: #fecaca;
-            box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.3);
-        }
-
-        .hl-grammar {
-            background-color: #fef3c7;
-            border-bottom: 2px solid #f59e0b;
-            color: #92400e;
-        }
-        .hl-grammar:hover, .hl-grammar.active-hl {
-            background-color: #fde68a;
-            box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.3);
-        }
-
-        .hl-style {
-            background-color: #dbeafe;
-            border-bottom: 2px solid #3b82f6;
-            color: #1e40af;
-        }
-        .hl-style:hover, .hl-style.active-hl {
-            background-color: #bfdbfe;
-            box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.3);
-        }
-
-        .hl-accepted {
-            background-color: #dcfce7;
-            border-bottom: 2px solid #22c55e;
-            color: #166534;
-        }
-
-        /* Subtle paper elevation */
-        .paper-sheet {
-            box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.05), 0 0 0 1px rgba(226, 232, 240, 0.8);
-        }
-    </style>
+    <!-- Custom Stylesheet -->
+    <link rel="stylesheet" href="styles.css">
 </head>
 <body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen flex flex-col">
 
-    <!-- Toast Notification Container (Replaces alert()) -->
+    <!-- Toast Notification Container -->
     <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
     <!-- Top Navigation Bar -->
     <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
-            <!-- Brand -->
             <div class="flex items-center gap-3">
                 <div class="w-9 h-9 rounded-xl bg-brand-600 text-white flex items-center justify-center shadow-sm">
                     <i class="fa-solid fa-spell-check text-lg"></i>
                 </div>
                 <div>
                     <h1 class="text-lg font-bold tracking-tight text-slate-900 leading-none">LexiProof</h1>
-                    <p class="text-xs text-slate-500 mt-0.5 hidden sm:block">AI English PDF Proofreader & Word Corrector</p>
+                    <p class="text-xs text-slate-500 mt-0.5 hidden sm:block">Free English PDF Proofreader & Word Corrector</p>
                 </div>
             </div>
 
-            <!-- Action Toolbar (Visible when document is loaded) -->
+            <!-- Action Toolbar -->
             <div id="headerActions" class="hidden flex-wrap items-center gap-2 sm:gap-3">
                 <button onclick="resetApp()" class="px-3 py-2 text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200/80 rounded-lg transition flex items-center gap-1.5">
                     <i class="fa-solid fa-file-arrow-up"></i>
@@ -166,13 +101,11 @@
     <!-- Main Content Area -->
     <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
 
-        <!-- ========================================== -->
-        <!-- 1. UPLOAD & INITIAL INPUT VIEW             -->
-        <!-- ========================================== -->
+        <!-- 1. UPLOAD & INITIAL INPUT VIEW -->
         <section id="uploadSection" class="max-w-3xl mx-auto my-6 sm:my-12 transition-all">
             <div class="text-center mb-8">
                 <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-brand-50 text-brand-700 border border-brand-100 mb-3">
-                    <i class="fa-solid fa-sparkles"></i> Powered by Gemini AI & PDF.js
+                    <i class="fa-solid fa-check-circle"></i> 100% Free • No API Key Required
                 </span>
                 <h2 class="text-2xl sm:text-4xl font-bold text-slate-900 tracking-tight">
                     Polish your PDF documents in seconds.
@@ -226,9 +159,7 @@
             </div>
         </section>
 
-        <!-- ========================================== -->
-        <!-- 2. WORKSPACE & PROOFREADING VIEW           -->
-        <!-- ========================================== -->
+        <!-- 2. WORKSPACE & PROOFREADING VIEW -->
         <section id="workspaceSection" class="hidden space-y-6">
 
             <!-- Document Stats Bar -->
@@ -280,16 +211,14 @@
             <!-- Main Two-Column Editor & Suggestions Layout -->
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
-                <!-- LEFT COLUMN: Document Viewer & Editor (7 cols on lg) -->
+                <!-- LEFT COLUMN: Document Viewer & Editor -->
                 <div class="lg:col-span-7 bg-white rounded-2xl paper-sheet overflow-hidden flex flex-col">
-                    <!-- Document Header / Controls -->
                     <div class="px-4 sm:px-6 py-3.5 bg-slate-50/80 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
                         <div class="flex items-center gap-2 min-w-0">
                             <i class="fa-solid fa-file-lines text-brand-600"></i>
                             <h3 id="docTitle" class="font-semibold text-sm text-slate-800 truncate max-w-[180px] sm:max-w-xs">Document.pdf</h3>
                         </div>
 
-                        <!-- Mode Switcher: Highlight View vs Edit Raw Text -->
                         <div class="flex items-center gap-2">
                             <div class="inline-flex rounded-lg bg-slate-200/70 p-0.5 text-xs font-medium">
                                 <button id="viewModeHighlightBtn" onclick="setEditorMode('highlight')" class="px-2.5 py-1 rounded-md bg-white text-slate-900 shadow-2xs transition">
@@ -314,17 +243,14 @@
 
                     <!-- Document Content Canvas -->
                     <div class="relative min-h-[420px] max-h-[650px] overflow-y-auto p-6 sm:p-8 bg-white">
-                        <!-- Loading Overlay -->
                         <div id="loadingOverlay" class="hidden absolute inset-0 bg-white/90 backdrop-blur-xs z-20 flex flex-col items-center justify-center p-6 text-center">
                             <div class="w-12 h-12 border-4 border-brand-100 border-t-brand-600 rounded-full animate-spin mb-4"></div>
                             <h4 id="loadingTitle" class="text-base font-semibold text-slate-900">Analyzing English Grammar & Spelling...</h4>
-                            <p id="loadingSubtitle" class="text-xs text-slate-500 mt-1 max-w-xs">Our AI proofreader is checking every sentence for clarity, spelling, and word choice.</p>
+                            <p id="loadingSubtitle" class="text-xs text-slate-500 mt-1 max-w-xs">Checking every sentence via LanguageTool free proofreading engine.</p>
                         </div>
 
-                        <!-- Highlighted Rendered Document -->
                         <div id="highlightedDocumentView" class="font-serif text-[15px] sm:text-base leading-relaxed text-slate-800 whitespace-pre-wrap selection:bg-brand-100"></div>
 
-                        <!-- Raw Editable Textarea -->
                         <textarea id="rawDocumentEditor" class="hidden w-full h-[460px] font-serif text-[15px] sm:text-base leading-relaxed text-slate-800 border border-slate-200 rounded-xl p-4 focus:ring-2 focus:ring-brand-500 outline-hidden resize-y"></textarea>
                     </div>
 
@@ -344,9 +270,8 @@
                     </div>
                 </div>
 
-                <!-- RIGHT COLUMN: AI Suggestions Sidebar (5 cols on lg) -->
+                <!-- RIGHT COLUMN: Suggestions Sidebar -->
                 <div class="lg:col-span-5 bg-white rounded-2xl paper-sheet flex flex-col max-h-[790px]">
-                    <!-- Sidebar Header -->
                     <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between gap-2 bg-slate-50/80 rounded-t-2xl">
                         <div>
                             <h3 class="font-bold text-slate-900 text-sm sm:text-base flex items-center gap-2">
@@ -371,9 +296,7 @@
                     </div>
 
                     <!-- Suggestions List Container -->
-                    <div id="suggestionsList" class="p-4 overflow-y-auto space-y-3 flex-1 min-h-[360px]">
-                        <!-- Populated dynamically via JS -->
-                    </div>
+                    <div id="suggestionsList" class="p-4 overflow-y-auto space-y-3 flex-1 min-h-[360px]"></div>
                 </div>
 
             </div>
@@ -384,884 +307,12 @@
     <!-- Footer -->
     <footer class="border-t border-slate-200 bg-white py-4 mt-auto">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
-            <p>LexiProof — Intelligent English Proofreading & PDF Document Polishing</p>
-            <p>Client-side PDF extraction • Instant AI Grammar & Spelling Review</p>
+            <p>LexiProof — Free English Proofreading & PDF Document Polishing</p>
+            <p>Client-side PDF.js extraction • Powered by LanguageTool Free API</p>
         </div>
     </footer>
 
-    <!-- Application Logic -->
-    <script>
-        // Configure PDF.js worker
-        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-
-        // ==========================================
-        // APPLICATION STATE
-        // ==========================================
-        const state = {
-            fileName: 'Untitled Document.pdf',
-            pages: [], // Array of strings: raw/updated text per page
-            pageAnalyses: {}, // Map of pageIndex -> { issues: Array, clarityScore: number, summary: string }
-            currentPage: 0,
-            editorMode: 'highlight', // 'highlight' | 'edit'
-            activeFilter: 'all', // 'all' | 'spelling' | 'grammar' | 'style'
-            activeIssueId: null,
-            isAnalyzing: false
-        };
-
-        // ==========================================
-        // INITIALIZATION & EVENT LISTENERS
-        // ==========================================
-        document.addEventListener('DOMContentLoaded', () => {
-            setupDragAndDrop();
-
-            // Close export dropdown on outside click
-            document.addEventListener('click', (e) => {
-                const wrapper = document.getElementById('exportDropdownWrapper');
-                const menu = document.getElementById('exportMenu');
-                if (wrapper && !wrapper.contains(e.target)) {
-                    menu.classList.add('hidden');
-                }
-            });
-
-            // Sync raw text edits back to state when user leaves textarea
-            const rawEditor = document.getElementById('rawDocumentEditor');
-            rawEditor.addEventListener('input', () => {
-                state.pages[state.currentPage] = rawEditor.value;
-                updateStatsUI();
-            });
-        });
-
-        function setupDragAndDrop() {
-            const dropZone = document.getElementById('dropZone');
-            const fileInput = document.getElementById('pdfFileInput');
-
-            dropZone.addEventListener('click', (e) => {
-                if (e.target.tagName !== 'BUTTON') {
-                    fileInput.click();
-                }
-            });
-
-            dropZone.addEventListener('dragover', (e) => {
-                e.preventDefault();
-                dropZone.classList.add('border-brand-500', 'bg-brand-50/40');
-            });
-
-            dropZone.addEventListener('dragleave', () => {
-                dropZone.classList.remove('border-brand-500', 'bg-brand-50/40');
-            });
-
-            dropZone.addEventListener('drop', (e) => {
-                e.preventDefault();
-                dropZone.classList.remove('border-brand-500', 'bg-brand-50/40');
-                const files = e.dataTransfer.files;
-                if (files && files.length > 0) {
-                    handleFileSelection(files[0]);
-                }
-            });
-
-            fileInput.addEventListener('change', (e) => {
-                if (e.target.files && e.target.files.length > 0) {
-                    handleFileSelection(e.target.files[0]);
-                }
-            });
-        }
-
-        // ==========================================
-        // TOAST NOTIFICATIONS (No alert() used)
-        // ==========================================
-        function showToast(message, type = 'info') {
-            const container = document.getElementById('toastContainer');
-            const toast = document.createElement('div');
-            
-            const styles = {
-                info: 'bg-slate-900 text-white border-slate-700',
-                success: 'bg-emerald-600 text-white border-emerald-500',
-                error: 'bg-red-600 text-white border-red-500',
-                warning: 'bg-amber-500 text-white border-amber-400'
-            };
-
-            const icons = {
-                info: 'fa-circle-info',
-                success: 'fa-circle-check',
-                error: 'fa-circle-exclamation',
-                warning: 'fa-triangle-exclamation'
-            };
-
-            toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-lg border text-sm font-medium transition-all duration-300 transform translate-y-2 opacity-0 ${styles[type] || styles.info}`;
-            toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.info}"></i><span>${escapeHtml(message)}</span>`;
-            
-            container.appendChild(toast);
-            
-            requestAnimationFrame(() => {
-                toast.classList.remove('translate-y-2', 'opacity-0');
-            });
-
-            setTimeout(() => {
-                toast.classList.add('opacity-0', 'translate-y-2');
-                setTimeout(() => toast.remove(), 300);
-            }, 3800);
-        }
-
-        // ==========================================
-        // PDF EXTRACTION & SAMPLE LOADING
-        // ==========================================
-        async function handleFileSelection(file) {
-            if (file.type !== 'application/pdf' && !file.name.toLowerCase().endsWith('.pdf')) {
-                showToast('Please upload a valid PDF (.pdf) file.', 'error');
-                return;
-            }
-
-            state.fileName = file.name;
-            switchToWorkspace();
-            setLoading(true, 'Extracting text from PDF...', 'Reading pages and reconstructing paragraphs.');
-
-            try {
-                const arrayBuffer = await file.arrayBuffer();
-                const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
-                const numPages = pdf.numPages;
-                const extractedPages = [];
-
-                for (let pageNum = 1; pageNum <= numPages; pageNum++) {
-                    const page = await pdf.getPage(pageNum);
-                    const textContent = await page.getTextContent();
-                    const pageText = reconstructPageText(textContent.items);
-                    extractedPages.push(pageText);
-                }
-
-                // Check if PDF is scanned / image-only (no extractable text)
-                const totalChars = extractedPages.join('').trim().length;
-                if (totalChars === 0) {
-                    setLoading(false);
-                    showToast('This PDF appears to be scanned or image-only with no selectable text.', 'error');
-                    state.pages = ['[No selectable text found in this PDF. Please upload a text-based PDF or paste your text directly.]'];
-                    state.currentPage = 0;
-                    state.pageAnalyses = {};
-                    renderWorkspace();
-                    return;
-                }
-
-                state.pages = extractedPages;
-                state.currentPage = 0;
-                state.pageAnalyses = {};
-                renderWorkspace();
-                await runProofreadAnalysis();
-
-            } catch (err) {
-                console.error('PDF parsing error:', err);
-                setLoading(false);
-                showToast('Failed to read the PDF file. It may be corrupted or password-protected.', 'error');
-                resetApp();
-            }
-        }
-
-        // Intelligently reconstruct paragraphs from PDF.js text items
-        function reconstructPageText(items) {
-            if (!items || items.length === 0) return '';
-            let lines = [];
-            let currentLine = '';
-            let lastY = null;
-
-            for (const item of items) {
-                const str = item.str;
-                if (!str && !item.hasEOL) continue;
-
-                const currentY = item.transform ? item.transform[5] : null;
-                if (lastY !== null && currentY !== null && Math.abs(currentY - lastY) > 6) {
-                    lines.push(currentLine.trim());
-                    currentLine = str;
-                } else {
-                    // Add space if needed between words
-                    if (currentLine && !currentLine.endsWith(' ') && !str.startsWith(' ')) {
-                        currentLine += ' ';
-                    }
-                    currentLine += str;
-                }
-                lastY = currentY;
-            }
-            if (currentLine.trim()) {
-                lines.push(currentLine.trim());
-            }
-
-            // Join wrapped lines into clean paragraphs while preserving double breaks
-            let result = '';
-            for (let i = 0; i < lines.length; i++) {
-                const line = lines[i];
-                if (!line) {
-                    result += '\n\n';
-                    continue;
-                }
-                // Handle hyphenated word breaks across lines
-                if (result.endsWith('-')) {
-                    result = result.slice(0, -1) + line;
-                } else if (result.length > 0 && !result.endsWith('\n')) {
-                    // Start new paragraph if previous line ended with sentence punctuation and next starts uppercase
-                    const prevEndsSentence = /[.!?]$/.test(result.trim());
-                    const currStartsCap = /^[A-Z0-9"']/.test(line);
-                    if (prevEndsSentence && currStartsCap && line.length > 35) {
-                        result += '\n\n' + line;
-                    } else {
-                        result += ' ' + line;
-                    }
-                } else {
-                    result += line;
-                }
-            }
-            return result.trim();
-        }
-
-        function loadSamplePDF() {
-            state.fileName = 'Quarterly_Project_Proposal_Draft.pdf';
-            state.pages = [
-                `Executive Sumary & Project Overview\n\nOur team are excited to present the new digital transformation strategy for the upcoming fiscal quarter. Over the past six monthes, we have conducted extensive research into customer behavior and market trends. However, there is several critical bottlenecks in our current workflow that prevents us from scaling efficiently.\n\nFirst, our internal communication tools is fragmented across multiple platforms. This lead to frequent misunderstandings and delayed deliverables. By consolidating our operations into a unified cloud workspace, we can significantly improve team productivity and reduce operational overhead.\n\nFurthermore, we must ensure that all client-facing documentation are thoroughly reviewed before publication. A single embarassing typo can undermine our credibility and negatively impact client trust. Implementing an automated proofreading workflow will help us maintain the highest standards of professionalism.`,
-                `Budget Allocation & Implementation Timeline\n\nThe total estimated budget for this initiative is $45,000, which cover software licensing, staff training, and infrastructure upgrades. We believes that the return on investment will be realized within the first eight months of deployment.\n\nDuring Phase One, the engineering department will migrate existing databases to the new server architecture. Their going to need approximately three weeks to complete this transition without disrupting daily business operations. Once the migration is finalized, all employees will attend mandatory onboarding workshops.\n\nIn conclusion, this proposal offers a practical and cost-effective solution to our most pressing operational challenges. We look forward to discussing these recommendations with the executive board and receiving your approval to proceed.`
-            ];
-            state.currentPage = 0;
-            state.pageAnalyses = {};
-            switchToWorkspace();
-            renderWorkspace();
-            runProofreadAnalysis();
-        }
-
-        function submitDirectText() {
-            const input = document.getElementById('directTextInput').value.trim();
-            if (!input) {
-                showToast('Please enter or paste some English text first.', 'warning');
-                return;
-            }
-            state.fileName = 'Pasted_Text_Document.txt';
-            // Split into chunks of ~400 words if very long, otherwise 1 page
-            state.pages = [input];
-            state.currentPage = 0;
-            state.pageAnalyses = {};
-            switchToWorkspace();
-            renderWorkspace();
-            runProofreadAnalysis();
-        }
-
-        // ==========================================
-        // GEMINI API PROOFREADING INTEGRATION
-        // ==========================================
-        async function runProofreadAnalysis() {
-            const pageIdx = state.currentPage;
-            const text = state.pages[pageIdx];
-
-            if (!text || text.trim().length < 5) {
-                showToast('Not enough text on this page to analyze.', 'warning');
-                return;
-            }
-
-            if (state.isAnalyzing) return;
-            state.isAnalyzing = true;
-            setLoading(true, `Proofreading Page ${pageIdx + 1}...`, 'Checking spelling, grammar, punctuation, and word choice via Gemini AI.');
-
-            const systemPrompt = `You are an expert English editor and proofreader. Analyze the provided English text for:
-1. "spelling": Typos, misspelled words, incorrect homophones (e.g., their/there/they're), or capitalization errors.
-2. "grammar": Subject-verb agreement, tense consistency, missing/extra articles, wrong prepositions, punctuation errors, and sentence fragments.
-3. "style": Awkward phrasing, wordiness, repetitive vocabulary, or unnatural English word choice where a clearer/stronger word improves readability.
-
-CRITICAL RULES:
-- For every issue found, "original" MUST be an EXACT, case-sensitive substring that appears verbatim in the user's text. Include 1-2 surrounding context words if the error word is very short (like "is" -> "tools is") so it can be uniquely matched in the document!
-- "suggestion" must be the corrected replacement for the exact "original" substring.
-- "explanation" should be concise, clear, and helpful (under 18 words).
-- Provide an overall "clarityScore" from 0 to 100 evaluating the English quality of the text.
-- If the text has no errors, return an empty issues array and a high clarityScore.`;
-
-            const payload = {
-                contents: [{
-                    parts: [{
-                        text: `Please proofread the following English text and identify all spelling, grammar, and word choice/style improvements:\n\n"""\n${text}\n"""`
-                    }]
-                }],
-                systemInstruction: {
-                    parts: [{ text: systemPrompt }]
-                },
-                generationConfig: {
-                    responseMimeType: "application/json",
-                    responseSchema: {
-                        type: "OBJECT",
-                        properties: {
-                            clarityScore: { type: "INTEGER" },
-                            issues: {
-                                type: "ARRAY",
-                                items: {
-                                    type: "OBJECT",
-                                    properties: {
-                                        category: {
-                                            type: "STRING",
-                                            enum: ["spelling", "grammar", "style"]
-                                        },
-                                        original: { type: "STRING" },
-                                        suggestion: { type: "STRING" },
-                                        explanation: { type: "STRING" }
-                                    },
-                                    required: ["category", "original", "suggestion", "explanation"]
-                                }
-                            }
-                        },
-                        required: ["clarityScore", "issues"]
-                    }
-                }
-            };
-
-            const apiKey = ""; // Runtime-provided API key
-            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
-
-            try {
-                const response = await fetchWithBackoff(apiUrl, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(payload)
-                });
-
-                const result = await response.json();
-                const rawJsonText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
-
-                if (!rawJsonText) {
-                    throw new Error('Empty response from Gemini API');
-                }
-
-                const parsed = JSON.parse(rawJsonText);
-                const currentText = state.pages[pageIdx];
-
-                // Filter and enrich issues with unique IDs and verify they exist in the text
-                const validIssues = [];
-                (parsed.issues || []).forEach((item, idx) => {
-                    if (
-                        item.original &&
-                        item.suggestion &&
-                        item.original !== item.suggestion &&
-                        currentText.includes(item.original)
-                    ) {
-                        validIssues.push({
-                            id: `issue-${pageIdx}-${Date.now()}-${idx}`,
-                            category: ['spelling', 'grammar', 'style'].includes(item.category) ? item.category : 'grammar',
-                            original: item.original,
-                            suggestion: item.suggestion,
-                            explanation: item.explanation || 'Suggested English improvement.',
-                            status: 'pending' // 'pending' | 'accepted' | 'ignored'
-                        });
-                    }
-                });
-
-                state.pageAnalyses[pageIdx] = {
-                    clarityScore: typeof parsed.clarityScore === 'number' ? Math.min(100, Math.max(0, parsed.clarityScore)) : 85,
-                    issues: validIssues
-                };
-
-                showToast(`Analysis complete: ${validIssues.length} suggestion${validIssues.length === 1 ? '' : 's'} found.`, 'success');
-
-            } catch (error) {
-                console.error('Proofreading error:', error);
-                showToast('Could not connect to AI proofreading service. Please try again.', 'error');
-                if (!state.pageAnalyses[pageIdx]) {
-                    state.pageAnalyses[pageIdx] = { clarityScore: 0, issues: [] };
-                }
-            } finally {
-                state.isAnalyzing = false;
-                setLoading(false);
-                renderWorkspace();
-            }
-        }
-
-        // Exponential Backoff Fetch Helper
-        async function fetchWithBackoff(url, options, maxRetries = 4) {
-            let delay = 1000;
-            for (let attempt = 0; attempt <= maxRetries; attempt++) {
-                try {
-                    const response = await fetch(url, options);
-                    if (response.ok) return response;
-                    if (response.status === 429 || response.status >= 500) {
-                        if (attempt === maxRetries) throw new Error(`HTTP ${response.status}`);
-                    } else {
-                        const errBody = await response.text();
-                        throw new Error(`API Error ${response.status}: ${errBody}`);
-                    }
-                } catch (err) {
-                    if (attempt === maxRetries) throw err;
-                }
-                await new Promise(res => setTimeout(res, delay));
-                delay *= 2;
-            }
-        }
-
-        // ==========================================
-        // RENDERING & UI UPDATES
-        // ==========================================
-        function switchToWorkspace() {
-            document.getElementById('uploadSection').classList.add('hidden');
-            document.getElementById('workspaceSection').classList.remove('hidden');
-            document.getElementById('headerActions').classList.remove('hidden');
-            document.getElementById('headerActions').classList.add('flex');
-        }
-
-        function resetApp() {
-            state.pages = [];
-            state.pageAnalyses = {};
-            state.currentPage = 0;
-            state.activeIssueId = null;
-            document.getElementById('pdfFileInput').value = '';
-            document.getElementById('uploadSection').classList.remove('hidden');
-            document.getElementById('workspaceSection').classList.add('hidden');
-            document.getElementById('headerActions').classList.add('hidden');
-            document.getElementById('headerActions').classList.remove('flex');
-        }
-
-        function setLoading(isLoading, title = '', subtitle = '') {
-            const overlay = document.getElementById('loadingOverlay');
-            if (isLoading) {
-                document.getElementById('loadingTitle').textContent = title;
-                document.getElementById('loadingSubtitle').textContent = subtitle;
-                overlay.classList.remove('hidden');
-            } else {
-                overlay.classList.add('hidden');
-            }
-        }
-
-        function renderWorkspace() {
-            document.getElementById('docTitle').textContent = state.fileName;
-            updatePaginationUI();
-            updateStatsUI();
-            renderDocumentContent();
-            renderSuggestionsSidebar();
-        }
-
-        function updatePaginationUI() {
-            const total = state.pages.length;
-            const current = state.currentPage + 1;
-            document.getElementById('pageIndicator').textContent = `Page ${current} of ${total}`;
-            document.getElementById('prevPageBtn').disabled = state.currentPage === 0;
-            document.getElementById('nextPageBtn').disabled = state.currentPage >= total - 1;
-        }
-
-        async function changePage(delta) {
-            const nextIdx = state.currentPage + delta;
-            if (nextIdx < 0 || nextIdx >= state.pages.length) return;
-            state.currentPage = nextIdx;
-            state.activeIssueId = null;
-            renderWorkspace();
-
-            // Automatically analyze the page if it hasn't been analyzed yet
-            if (!state.pageAnalyses[nextIdx]) {
-                await runProofreadAnalysis();
-            }
-        }
-
-        function setEditorMode(mode) {
-            state.editorMode = mode;
-            const hlBtn = document.getElementById('viewModeHighlightBtn');
-            const editBtn = document.getElementById('viewModeEditBtn');
-            const hlView = document.getElementById('highlightedDocumentView');
-            const rawEditor = document.getElementById('rawDocumentEditor');
-
-            if (mode === 'highlight') {
-                hlBtn.className = 'px-2.5 py-1 rounded-md bg-white text-slate-900 shadow-2xs transition';
-                editBtn.className = 'px-2.5 py-1 rounded-md text-slate-600 hover:text-slate-900 transition';
-                hlView.classList.remove('hidden');
-                rawEditor.classList.add('hidden');
-                renderDocumentContent();
-            } else {
-                editBtn.className = 'px-2.5 py-1 rounded-md bg-white text-slate-900 shadow-2xs transition';
-                hlBtn.className = 'px-2.5 py-1 rounded-md text-slate-600 hover:text-slate-900 transition';
-                rawEditor.value = state.pages[state.currentPage] || '';
-                hlView.classList.add('hidden');
-                rawEditor.classList.remove('hidden');
-            }
-        }
-
-        function updateStatsUI() {
-            // Total words across all pages
-            const allText = state.pages.join(' ').trim();
-            const wordCount = allText ? allText.split(/\s+/).length : 0;
-            document.getElementById('statWords').textContent = wordCount.toLocaleString();
-            document.getElementById('statPages').textContent = state.pages.length;
-
-            // Count pending issues across all analyzed pages
-            let pendingCount = 0;
-            let totalScore = 0;
-            let scoredPages = 0;
-
-            Object.values(state.pageAnalyses).forEach(analysis => {
-                if (analysis && Array.isArray(analysis.issues)) {
-                    pendingCount += analysis.issues.filter(i => i.status === 'pending').length;
-                }
-                if (analysis && typeof analysis.clarityScore === 'number' && analysis.clarityScore > 0) {
-                    // Bonus points as user accepts fixes
-                    const acceptedCount = analysis.issues.filter(i => i.status === 'accepted').length;
-                    const adjustedScore = Math.min(100, analysis.clarityScore + acceptedCount * 2);
-                    totalScore += adjustedScore;
-                    scoredPages++;
-                }
-            });
-
-            document.getElementById('statIssues').textContent = pendingCount;
-
-            const scoreEl = document.getElementById('statScore');
-            const labelEl = document.getElementById('statScoreLabel');
-            if (scoredPages > 0) {
-                const avg = Math.round(totalScore / scoredPages);
-                scoreEl.textContent = `${avg}/100`;
-                if (avg >= 90) {
-                    labelEl.textContent = 'Excellent';
-                    labelEl.className = 'text-xs font-semibold text-emerald-600';
-                } else if (avg >= 75) {
-                    labelEl.textContent = 'Good';
-                    labelEl.className = 'text-xs font-semibold text-blue-600';
-                } else {
-                    labelEl.textContent = 'Needs Polish';
-                    labelEl.className = 'text-xs font-semibold text-amber-600';
-                }
-            } else {
-                scoreEl.textContent = '--';
-                labelEl.textContent = '';
-            }
-        }
-
-        // Build non-overlapping highlighted HTML for current page
-        function renderDocumentContent() {
-            const container = document.getElementById('highlightedDocumentView');
-            const rawEditor = document.getElementById('rawDocumentEditor');
-            const text = state.pages[state.currentPage] || '';
-            rawEditor.value = text;
-
-            const analysis = state.pageAnalyses[state.currentPage];
-            if (!analysis || !analysis.issues || analysis.issues.length === 0) {
-                container.textContent = text;
-                return;
-            }
-
-            // Locate positions of pending & accepted issues in current text
-            const matches = [];
-            let searchCursor = 0;
-
-            analysis.issues.forEach(issue => {
-                if (issue.status === 'ignored') return;
-
-                const targetPhrase = issue.status === 'accepted' ? issue.suggestion : issue.original;
-                if (!targetPhrase) return;
-
-                // Try finding from searchCursor first, fallback to indexOf from 0
-                let idx = text.indexOf(targetPhrase, searchCursor);
-                if (idx === -1) {
-                    idx = text.indexOf(targetPhrase);
-                }
-
-                if (idx !== -1) {
-                    const end = idx + targetPhrase.length;
-                    // Ensure no overlap with already placed highlights
-                    const overlaps = matches.some(m => (idx < m.end && end > m.start));
-                    if (!overlaps) {
-                        matches.push({
-                            start: idx,
-                            end: end,
-                            issue: issue
-                        });
-                        searchCursor = end;
-                    }
-                }
-            });
-
-            // Sort matches by start index
-            matches.sort((a, b) => a.start - b.start);
-
-            // Construct DOM safely using text nodes and highlight spans
-            container.innerHTML = '';
-            let lastIdx = 0;
-
-            matches.forEach(match => {
-                if (match.start > lastIdx) {
-                    container.appendChild(document.createTextNode(text.slice(lastIdx, match.start)));
-                }
-
-                const span = document.createElement('span');
-                const iss = match.issue;
-                const isAccepted = iss.status === 'accepted';
-                const isActive = state.activeIssueId === iss.id;
-
-                span.id = `hl-${iss.id}`;
-                span.textContent = text.slice(match.start, match.end);
-                span.className = `hl-span ${isAccepted ? 'hl-accepted' : `hl-${iss.category}`} ${isActive ? 'active-hl' : ''}`;
-                span.title = isAccepted ? `Corrected from "${iss.original}"` : `${iss.category.toUpperCase()}: ${iss.suggestion}`;
-                span.onclick = () => focusIssueCard(iss.id);
-
-                container.appendChild(span);
-                lastIdx = match.end;
-            });
-
-            if (lastIdx < text.length) {
-                container.appendChild(document.createTextNode(text.slice(lastIdx)));
-            }
-        }
-
-        function renderSuggestionsSidebar() {
-            const listEl = document.getElementById('suggestionsList');
-            const pendingBadge = document.getElementById('pendingBadge');
-            const acceptAllBtn = document.getElementById('acceptAllBtn');
-
-            const analysis = state.pageAnalyses[state.currentPage];
-            const allIssues = analysis ? analysis.issues : [];
-            const pendingIssues = allIssues.filter(i => i.status === 'pending');
-
-            pendingBadge.textContent = pendingIssues.length;
-
-            if (pendingIssues.length > 0) {
-                acceptAllBtn.classList.remove('hidden');
-            } else {
-                acceptAllBtn.classList.add('hidden');
-            }
-
-            // Filter issues based on selected tab
-            const visibleIssues = allIssues.filter(issue => {
-                if (issue.status === 'ignored') return false;
-                if (state.activeFilter === 'all') return true;
-                return issue.category === state.activeFilter;
-            });
-
-            if (visibleIssues.length === 0) {
-                listEl.innerHTML = `
-                    <div class="h-full flex flex-col items-center justify-center text-center py-12 px-4">
-                        <div class="w-12 h-12 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center mb-3">
-                            <i class="fa-solid fa-check text-xl"></i>
-                        </div>
-                        <h4 class="text-sm font-semibold text-slate-900">Looking great!</h4>
-                        <p class="text-xs text-slate-500 mt-1 max-w-[230px]">
-                            ${allIssues.length === 0 
-                                ? 'No spelling, grammar, or word choice issues detected on this page.' 
-                                : 'All suggestions in this view have been resolved.'}
-                        </p>
-                    </div>
-                `;
-                return;
-            }
-
-            listEl.innerHTML = '';
-
-            visibleIssues.forEach(issue => {
-                const isAccepted = issue.status === 'accepted';
-                const isActive = state.activeIssueId === issue.id;
-
-                const categoryConfig = {
-                    spelling: { label: 'Spelling', badge: 'bg-red-100 text-red-700 border-red-200', dot: 'bg-red-500' },
-                    grammar: { label: 'Grammar', badge: 'bg-amber-100 text-amber-800 border-amber-200', dot: 'bg-amber-500' },
-                    style: { label: 'Word Choice', badge: 'bg-blue-100 text-blue-700 border-blue-200', dot: 'bg-blue-500' }
-                }[issue.category] || { label: 'Grammar', badge: 'bg-amber-100 text-amber-800', dot: 'bg-amber-500' };
-
-                const card = document.createElement('div');
-                card.id = `card-${issue.id}`;
-                card.className = `p-3.5 rounded-xl border transition-all cursor-pointer ${
-                    isAccepted
-                        ? 'bg-emerald-50/40 border-emerald-200 opacity-85'
-                        : isActive
-                            ? 'bg-brand-50/30 border-brand-400 ring-2 ring-brand-500/20 shadow-xs'
-                            : 'bg-white border-slate-200 hover:border-slate-300 shadow-2xs'
-                }`;
-
-                card.onclick = (e) => {
-                    if (e.target.closest('button')) return;
-                    highlightTextSpan(issue.id);
-                };
-
-                card.innerHTML = `
-                    <div class="flex items-center justify-between gap-2 mb-2">
-                        <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[11px] font-semibold border ${categoryConfig.badge}">
-                            <span class="w-1.5 h-1.5 rounded-full ${categoryConfig.dot}"></span>
-                            ${categoryConfig.label}
-                        </span>
-                        ${isAccepted ? '<span class="text-xs font-semibold text-emerald-600 flex items-center gap-1"><i class="fa-solid fa-circle-check"></i> Applied</span>' : ''}
-                    </div>
-
-                    <div class="flex flex-wrap items-center gap-2 text-sm my-2 bg-slate-50 p-2.5 rounded-lg border border-slate-100">
-                        <span class="line-through text-red-600/90 bg-red-50 px-1.5 py-0.5 rounded font-medium break-words">${escapeHtml(issue.original)}</span>
-                        <i class="fa-solid fa-arrow-right text-slate-400 text-xs"></i>
-                        <span class="text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded font-semibold break-words">${escapeHtml(issue.suggestion)}</span>
-                    </div>
-
-                    <p class="text-xs text-slate-600 leading-relaxed mb-3">
-                        ${escapeHtml(issue.explanation)}
-                    </p>
-
-                    ${!isAccepted ? `
-                        <div class="flex items-center gap-2">
-                            <button onclick="acceptCorrection('${issue.id}')" class="flex-1 py-1.5 px-3 bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold rounded-lg transition flex items-center justify-center gap-1.5">
-                                <i class="fa-solid fa-check"></i> Accept
-                            </button>
-                            <button onclick="ignoreCorrection('${issue.id}')" class="py-1.5 px-3 bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-medium rounded-lg transition">
-                                Ignore
-                            </button>
-                        </div>
-                    ` : ''}
-                `;
-
-                listEl.appendChild(card);
-            });
-        }
-
-        function filterSuggestions(category) {
-            state.activeFilter = category;
-            document.querySelectorAll('.filter-pill').forEach(btn => {
-                btn.className = 'filter-pill px-2.5 py-1 rounded-md font-medium text-slate-600 hover:bg-slate-100 transition';
-            });
-            const activeBtn = document.getElementById(`filter-${category}`);
-            if (activeBtn) {
-                activeBtn.className = 'filter-pill px-2.5 py-1 rounded-md font-medium bg-slate-800 text-white transition';
-            }
-            renderSuggestionsSidebar();
-        }
-
-        // ==========================================
-        // INTERACTIVE CORRECTION ACTIONS
-        // ==========================================
-        function acceptCorrection(issueId) {
-            const analysis = state.pageAnalyses[state.currentPage];
-            if (!analysis) return;
-
-            const issue = analysis.issues.find(i => i.id === issueId);
-            if (!issue || issue.status !== 'pending') return;
-
-            const currentText = state.pages[state.currentPage];
-            if (currentText.includes(issue.original)) {
-                state.pages[state.currentPage] = currentText.replace(issue.original, issue.suggestion);
-                issue.status = 'accepted';
-                renderWorkspace();
-                showToast('Correction applied.', 'success');
-            } else {
-                // Phrase was already altered manually
-                issue.status = 'ignored';
-                renderWorkspace();
-                showToast('Original phrase was already modified.', 'info');
-            }
-        }
-
-        function ignoreCorrection(issueId) {
-            const analysis = state.pageAnalyses[state.currentPage];
-            if (!analysis) return;
-
-            const issue = analysis.issues.find(i => i.id === issueId);
-            if (!issue) return;
-
-            issue.status = 'ignored';
-            if (state.activeIssueId === issueId) {
-                state.activeIssueId = null;
-            }
-            renderWorkspace();
-        }
-
-        function acceptAllCorrections() {
-            const analysis = state.pageAnalyses[state.currentPage];
-            if (!analysis) return;
-
-            let appliedCount = 0;
-            let updatedText = state.pages[state.currentPage];
-
-            analysis.issues.forEach(issue => {
-                if (issue.status === 'pending' && updatedText.includes(issue.original)) {
-                    updatedText = updatedText.replace(issue.original, issue.suggestion);
-                    issue.status = 'accepted';
-                    appliedCount++;
-                }
-            });
-
-            state.pages[state.currentPage] = updatedText;
-            renderWorkspace();
-            showToast(`Applied ${appliedCount} correction${appliedCount === 1 ? '' : 's'} on this page!`, 'success');
-        }
-
-        function focusIssueCard(issueId) {
-            state.activeIssueId = issueId;
-            renderDocumentContent();
-            renderSuggestionsSidebar();
-
-            const card = document.getElementById(`card-${issueId}`);
-            if (card) {
-                card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-            }
-        }
-
-        function highlightTextSpan(issueId) {
-            state.activeIssueId = issueId;
-            if (state.editorMode !== 'highlight') {
-                setEditorMode('highlight');
-            } else {
-                renderDocumentContent();
-            }
-            renderSuggestionsSidebar();
-
-            const span = document.getElementById(`hl-${issueId}`);
-            if (span) {
-                span.scrollIntoView({ behavior: 'smooth', block: 'center' });
-            }
-        }
-
-        // ==========================================
-        // EXPORT & CLIPBOARD FUNCTIONS
-        // ==========================================
-        function toggleExportMenu() {
-            document.getElementById('exportMenu').classList.toggle('hidden');
-        }
-
-        function getFullCombinedText(asMarkdown = false) {
-            if (state.pages.length === 1) {
-                return state.pages[0];
-            }
-            return state.pages
-                .map((pageText, idx) => {
-                    const header = asMarkdown ? `## Page ${idx + 1}\n\n` : `--- Page ${idx + 1} ---\n\n`;
-                    return header + pageText;
-                })
-                .join('\n\n\n');
-        }
-
-        function copyCorrectedText() {
-            const fullText = getFullCombinedText(false);
-            if (!fullText) return;
-
-            // Use document.execCommand('copy') for reliable iFrame support
-            const tempTextArea = document.createElement('textarea');
-            tempTextArea.value = fullText;
-            tempTextArea.style.position = 'fixed';
-            tempTextArea.style.left = '-9999px';
-            document.body.appendChild(tempTextArea);
-            tempTextArea.select();
-
-            try {
-                document.execCommand('copy');
-                showToast('Corrected document copied to clipboard!', 'success');
-            } catch (err) {
-                showToast('Failed to copy text to clipboard.', 'error');
-            } finally {
-                document.body.removeChild(tempTextArea);
-            }
-        }
-
-        function exportDocument(format) {
-            document.getElementById('exportMenu').classList.add('hidden');
-            const isMd = format === 'md';
-            const content = getFullCombinedText(isMd);
-            const baseName = state.fileName.replace(/\.[^/.]+$/, '');
-            const downloadName = `${baseName}_corrected.${format}`;
-
-            const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = downloadName;
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            URL.revokeObjectURL(url);
-
-            showToast(`Exported ${downloadName}`, 'success');
-        }
-
-        // Utility: HTML Escaping
-        function escapeHtml(str) {
-            if (!str) return '';
-            return str
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;')
-                .replace(/'/g, '&#039;');
-        }
-    </script>
+    <!-- Application Script -->
+    <script src="app.js"></script>
 </body>
 </html>
