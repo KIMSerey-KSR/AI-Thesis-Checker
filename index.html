@@ -57,10 +57,10 @@
 
             <!-- Right Controls: Language Selector + Action Toolbar -->
             <div class="flex items-center gap-2 sm:gap-3">
-                <!-- Language Switcher -->
+                <!-- Language Switcher (LanguageTool uses 'km' for Khmer) -->
                 <select id="languageSelect" onchange="handleLanguageChange()" class="px-2.5 py-2 text-xs sm:text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200/80 border border-slate-200 rounded-lg outline-hidden cursor-pointer transition">
-                    <option value="en-US">🇺🇸 English (US)</option>
-                    <option value="km-KH">🇰🇭 ភាសាខ្មែរ (Khmer)</option>
+                    <option value="en-US">English (US)</option>
+                    <option value="km">ភាសាខ្មែរ (Khmer)</option>
                 </select>
 
                 <!-- Action Toolbar (Visible when document is loaded) -->
@@ -139,7 +139,7 @@
                         <i class="fa-solid fa-flask text-brand-600"></i>
                         English Sample
                     </button>
-                    <button type="button" onclick="event.stopPropagation(); loadSamplePDF('km-KH');" class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium text-sm rounded-xl transition flex items-center gap-2">
+                    <button type="button" onclick="event.stopPropagation(); loadSamplePDF('km');" class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium text-sm rounded-xl transition flex items-center gap-2">
                         <i class="fa-solid fa-flask text-brand-600"></i>
                         គំរូអត្ថបទខ្មែរ (Khmer Sample)
                     </button>
