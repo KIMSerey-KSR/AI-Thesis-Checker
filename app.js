@@ -161,7 +161,7 @@ async function handleFileSelection(file) {
 
         if (containsKhmer(fullText)) {
             setLanguage('km');
-            showToast('Khmer script detected — switched checker to ភាសាខ្មែរ (km).', 'info');
+            showToast('Khmer script detected — using free local Khmer checker.', 'info');
         } else {
             setLanguage('en-US');
         }
@@ -238,7 +238,7 @@ function loadSamplePDF(lang = 'en-US') {
     if (normalizeLanguageCode(lang) === 'km') {
         state.fileName = 'គំរូរបាយការណ៍គម្រោង_Khmer.pdf';
         state.pages = [
-            `សេចក្តីផ្តើម និងទិដ្ឋភាពទូទៅនៃគម្រោង\n\nក្រុមការងាររបស់យើងមានសេចក្តីសោមនស្សរីករាយក្នុងការបង្ហាញអំពីយុទ្ធសាស្ត្រអភិវឌ្ឍន៍ឌីជីថលថ្មីសម្រាប់ត្រីមាសខាងមុខ។ ក្នុងរយៈពេលប្រាំមួយខែកន្លងមកនេះ យើងបានធ្វើការស្រាវជ្រាវយ៉ាងល្អិតល្អន់ទៅលើតម្រូវការរបស់អ្នកប្រើប្រាស់ និងនិន្នាការទីផ្សារបច្ចុប្បន្ន។\n\nទោះជាយ៉ាងណាក៏ដោយ យើងនៅតែជួបប្រទះបញ្ហាប្រឈមមួយចំនួននៅក្នុងដំណើរការការងារប្រចាំថ្ងៃ ដូចជាការប្រើប្រាស់ពាក្យពេចន៍ និងអក្ខរាវិរុទ្ធមិនទាន់មានភាពឯកភាពគ្នានៅឡើយ ។ ការកែលម្អប្រព័ន្ធត្រួតពិនិត្យអត្ថបទនឹងជួយបង្កើនប្រសិទ្ធភាពការងារ និងភាពត្រឹមត្រូវនៃឯកសារផ្លូវការរបស់ស្ថាប័ន។`
+            `សេចក្តីផ្តើម និងទិដ្ឋភាពទូទៅនៃគម្រោង\n\nក្រុមការងាររបស់យើងមានសេចក្តីសោមនស្សរីករាយក្នុងការបង្ហាញអំពីយុទ្ធសាស្ត្រអភិវឌ្ឍន៍ឌីជីថលថ្មីសម្រាប់ត្រីមាសខាងមុខ ។ ក្នុងរយៈពេលប្រាំមួយខែកន្លងមកនេះ យើងបានធ្វើការស្រាវជ្រាវយ៉ាងល្អិតល្អន់ទៅលើតម្រូវការរបស់អ្នកប្រើប្រាស់ និងនិន្នាការទីផ្សារបច្ចុប្បន្ន។\n\nទោះជាយ៉ាងណាក៏ដោយ យើងនៅតែជួបប្រទះបញ្ហាប្រឈមមួយចំនួននៅក្នុងដំណើរការការងារប្រចាំថ្ងៃ ដូចជាការប្រើប្រាស់ពាក្យពេចន៍ និងអក្ខរាវិរុទ្ធមិនទាន់មានភាពឯកភាពគ្នានៅឡើយ  ។ ការកែលម្អប្រព័ន្ធត្រួតពិនិត្យអត្ថបទនឹងជួយបង្កើនប្រសិទ្ធភាពការងារ និងភាពត្រឹមត្រូវនៃឯកសារផ្លូវការរបស់ស្ថាប័ន។`
         ];
     } else {
         state.fileName = 'Quarterly_Project_Proposal_Draft.pdf';
@@ -278,7 +278,7 @@ function submitDirectText() {
 }
 
 // ==========================================
-// FREE LANGUAGETOOL API (ENGLISH & KHMER)
+// PROOFREADING ENGINE (ENGLISH API + LOCAL KHMER)
 // ==========================================
 async function runProofreadAnalysis() {
     const pageIdx = state.currentPage;
@@ -293,8 +293,35 @@ async function runProofreadAnalysis() {
     state.isAnalyzing = true;
 
     const langToSend = normalizeLanguageCode(state.language);
-    const langLabel = langToSend === 'km' ? 'Khmer (km)' : 'English (en-US)';
-    setLoading(true, `Proofreading Page ${pageIdx + 1} (${langLabel})...`, 'Checking spelling, spacing, and grammar rules via LanguageTool Free API.');
+
+    if (langToSend === 'km') {
+        setLoading(true, `Checking Khmer Page ${pageIdx + 1}...`, 'Running free local Khmer punctuation, spacing & repetition check.');
+        try {
+            const cleanText = text.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFD]/g, ' ');
+            const issues = analyzeKhmerTextLocally(cleanText, pageIdx);
+            const wordCount = countWords(cleanText);
+            const errorRatio = issues.length / Math.max(1, wordCount);
+            const computedScore = Math.max(40, Math.min(100, Math.round(100 - errorRatio * 200)));
+
+            state.pageAnalyses[pageIdx] = {
+                clarityScore: computedScore,
+                issues
+            };
+
+            showToast(`Khmer check complete: ${issues.length} suggestion${issues.length === 1 ? '' : 's'} found.`, 'success');
+        } catch (err) {
+            console.error('Khmer check error:', err);
+            showToast('Could not analyze Khmer text.', 'error');
+        } finally {
+            state.isAnalyzing = false;
+            setLoading(false);
+            renderWorkspace();
+        }
+        return;
+    }
+
+    // English check via LanguageTool Free API
+    setLoading(true, `Proofreading Page ${pageIdx + 1} (English)...`, 'Checking spelling, grammar, and style via LanguageTool Free API.');
 
     try {
         const cleanText = text.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFD]/g, ' ').trim();
@@ -309,7 +336,7 @@ async function runProofreadAnalysis() {
 
         const params = new URLSearchParams();
         params.append('text', textToCheck);
-        params.append('language', langToSend);
+        params.append('language', 'en-US');
 
         const response = await fetch('https://api.languagetool.org/v2/check', {
             method: 'POST',
@@ -388,6 +415,90 @@ async function runProofreadAnalysis() {
         setLoading(false);
         renderWorkspace();
     }
+}
+
+// Free client-side Khmer checker (zero API keys, zero 400 errors)
+function analyzeKhmerTextLocally(text, pageIdx) {
+    const issues = [];
+    const seenRanges = [];
+
+    function addMatch(start, end, category, suggestion, explanation) {
+        if (start < 0 || end <= start || end > text.length) return;
+        const overlaps = seenRanges.some(r => start < r.end && end > r.start);
+        if (overlaps) return;
+
+        const original = text.slice(start, end);
+        if (original === suggestion) return;
+
+        seenRanges.push({ start, end });
+        issues.push({
+            id: `issue-${pageIdx}-${Date.now()}-${issues.length}`,
+            category,
+            offset: start,
+            length: end - start,
+            original,
+            suggestion,
+            explanation,
+            status: 'pending'
+        });
+    }
+
+    // 1. Space before Khmer sentence-ending punctuation (។, ៕, ៖)
+    const spaceBeforeKhmerPunct = / +([។៕៖])/g;
+    let m;
+    while ((m = spaceBeforeKhmerPunct.exec(text)) !== null) {
+        addMatch(
+            m.index,
+            m.index + m[0].length,
+            'grammar',
+            m[1],
+            'Remove extra space before Khmer punctuation mark (ដកឃ្លាលើសមុនវណ្ណយុត្តខ្មែរ)។'
+        );
+    }
+
+    // 2. Repeated spaces inside a line (2 or more spaces)
+    const doubleSpaces = / {2,}/g;
+    while ((m = doubleSpaces.exec(text)) !== null) {
+        addMatch(
+            m.index,
+            m.index + m[0].length,
+            'grammar',
+            ' ',
+            'Multiple consecutive spaces found; use a single space (មានដកឃ្លាជាប់គ្នាច្រើនពេក)។'
+        );
+    }
+
+    // 3. Adjacent duplicate Khmer word tokens via Intl.Segmenter
+    if (typeof Intl !== 'undefined' && Intl.Segmenter) {
+        const segmenter = new Intl.Segmenter('km', { granularity: 'word' });
+        const tokens = Array.from(segmenter.segment(text));
+        let prevWord = null;
+
+        for (let i = 0; i < tokens.length; i++) {
+            const tok = tokens[i];
+            if (!tok.isWordLike || !containsKhmer(tok.segment)) {
+                if (!/\s/.test(tok.segment)) prevWord = null;
+                continue;
+            }
+
+            if (prevWord && prevWord.segment === tok.segment && tok.segment.length >= 2) {
+                const start = prevWord.index;
+                const end = tok.index + tok.segment.length;
+                addMatch(
+                    start,
+                    end,
+                    'style',
+                    tok.segment,
+                    'Repeated Khmer word detected; confirm if intentional or use ៗ (ពាក្យដដែលជាប់គ្នា)។'
+                );
+                prevWord = null;
+            } else {
+                prevWord = tok;
+            }
+        }
+    }
+
+    return issues.sort((a, b) => a.offset - b.offset);
 }
 
 function countWords(text) {
@@ -634,7 +745,7 @@ function renderSuggestionsSidebar() {
                 <h4 class="text-sm font-semibold text-slate-900">Looking great!</h4>
                 <p class="text-xs text-slate-500 mt-1 max-w-[230px]">
                     ${allIssues.length === 0
-                        ? 'No spelling, grammar, or word choice issues detected on this page.'
+                        ? 'No spelling, grammar, or formatting issues detected on this page.'
                         : 'All suggestions in this view have been resolved.'}
                 </p>
             </div>
