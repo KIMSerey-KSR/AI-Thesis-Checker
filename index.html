@@ -3,13 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>LexiProof — Free English PDF Proofreader & Word Corrector</title>
+    <title>LexiProof — Free English & Khmer PDF Proofreader</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Inter & Merriweather -->
+    <!-- Google Fonts: Inter, Merriweather & Noto Sans Khmer -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Merriweather:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Merriweather:ital,wght@0,400;0,700;1,400&family=Noto+Sans+Khmer:wght@400;500;600;700&display=swap" rel="stylesheet">
     <!-- Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <!-- PDF.js via CDN -->
@@ -19,8 +19,8 @@
             theme: {
                 extend: {
                     fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
-                        serif: ['Merriweather', 'serif'],
+                        sans: ['Inter', 'Noto Sans Khmer', 'sans-serif'],
+                        serif: ['Merriweather', 'Noto Sans Khmer', 'serif'],
                     },
                     colors: {
                         brand: {
@@ -35,7 +35,6 @@
             }
         }
     </script>
-    <!-- Custom Stylesheet -->
     <link rel="stylesheet" href="styles.css">
 </head>
 <body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen flex flex-col">
@@ -52,45 +51,54 @@
                 </div>
                 <div>
                     <h1 class="text-lg font-bold tracking-tight text-slate-900 leading-none">LexiProof</h1>
-                    <p class="text-xs text-slate-500 mt-0.5 hidden sm:block">Free English PDF Proofreader & Word Corrector</p>
+                    <p class="text-xs text-slate-500 mt-0.5 hidden sm:block">Free English & Khmer PDF Proofreader</p>
                 </div>
             </div>
 
-            <!-- Action Toolbar -->
-            <div id="headerActions" class="hidden flex-wrap items-center gap-2 sm:gap-3">
-                <button onclick="resetApp()" class="px-3 py-2 text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200/80 rounded-lg transition flex items-center gap-1.5">
-                    <i class="fa-solid fa-file-arrow-up"></i>
-                    <span class="hidden md:inline">New Document</span>
-                </button>
+            <!-- Right Controls: Language Selector + Action Toolbar -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <!-- Language Switcher -->
+                <select id="languageSelect" onchange="handleLanguageChange()" class="px-2.5 py-2 text-xs sm:text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200/80 border border-slate-200 rounded-lg outline-hidden cursor-pointer transition">
+                    <option value="en-US">🇺🇸 English (US)</option>
+                    <option value="km-KH">🇰🇭 ភាសាខ្មែរ (Khmer)</option>
+                </select>
 
-                <button id="recheckBtn" onclick="runProofreadAnalysis()" class="px-3 py-2 text-xs sm:text-sm font-medium text-brand-700 bg-brand-50 hover:bg-brand-100 border border-brand-200 rounded-lg transition flex items-center gap-1.5">
-                    <i class="fa-solid fa-wand-magic-sparkles"></i>
-                    <span>Re-Analyze</span>
-                </button>
-
-                <div class="h-5 w-px bg-slate-200 hidden sm:block"></div>
-
-                <button onclick="copyCorrectedText()" class="px-3 py-2 text-xs sm:text-sm font-medium text-slate-700 bg-white hover:bg-slate-50 border border-slate-300 rounded-lg shadow-xs transition flex items-center gap-1.5">
-                    <i class="fa-regular fa-copy"></i>
-                    <span class="hidden sm:inline">Copy Text</span>
-                </button>
-
-                <div class="relative inline-block text-left" id="exportDropdownWrapper">
-                    <button onclick="toggleExportMenu()" class="px-3.5 py-2 text-xs sm:text-sm font-medium text-white bg-brand-600 hover:bg-brand-700 rounded-lg shadow-xs transition flex items-center gap-1.5">
-                        <i class="fa-solid fa-download"></i>
-                        <span>Export</span>
-                        <i class="fa-solid fa-chevron-down text-[10px] ml-0.5"></i>
+                <!-- Action Toolbar (Visible when document is loaded) -->
+                <div id="headerActions" class="hidden flex-wrap items-center gap-2 sm:gap-3">
+                    <button onclick="resetApp()" class="px-3 py-2 text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200/80 rounded-lg transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-file-arrow-up"></i>
+                        <span class="hidden md:inline">New Document</span>
                     </button>
-                    <div id="exportMenu" class="hidden origin-top-right absolute right-0 mt-2 w-48 rounded-xl shadow-lg bg-white ring-1 ring-slate-200 divide-y divide-slate-100 z-40">
-                        <div class="py-1">
-                            <button onclick="exportDocument('txt')" class="w-full text-left px-4 py-2.5 text-sm text-slate-700 hover:bg-slate-50 flex items-center gap-2.5">
-                                <i class="fa-regular fa-file-lines text-slate-400"></i>
-                                Download as .TXT
-                            </button>
-                            <button onclick="exportDocument('md')" class="w-full text-left px-4 py-2.5 text-sm text-slate-700 hover:bg-slate-50 flex items-center gap-2.5">
-                                <i class="fa-brands fa-markdown text-slate-400"></i>
-                                Download as .MD
-                            </button>
+
+                    <button id="recheckBtn" onclick="runProofreadAnalysis()" class="px-3 py-2 text-xs sm:text-sm font-medium text-brand-700 bg-brand-50 hover:bg-brand-100 border border-brand-200 rounded-lg transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i>
+                        <span>Re-Analyze</span>
+                    </button>
+
+                    <div class="h-5 w-px bg-slate-200 hidden sm:block"></div>
+
+                    <button onclick="copyCorrectedText()" class="px-3 py-2 text-xs sm:text-sm font-medium text-slate-700 bg-white hover:bg-slate-50 border border-slate-300 rounded-lg shadow-xs transition flex items-center gap-1.5">
+                        <i class="fa-regular fa-copy"></i>
+                        <span class="hidden sm:inline">Copy Text</span>
+                    </button>
+
+                    <div class="relative inline-block text-left" id="exportDropdownWrapper">
+                        <button onclick="toggleExportMenu()" class="px-3.5 py-2 text-xs sm:text-sm font-medium text-white bg-brand-600 hover:bg-brand-700 rounded-lg shadow-xs transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-download"></i>
+                            <span>Export</span>
+                            <i class="fa-solid fa-chevron-down text-[10px] ml-0.5"></i>
+                        </button>
+                        <div id="exportMenu" class="hidden origin-top-right absolute right-0 mt-2 w-48 rounded-xl shadow-lg bg-white ring-1 ring-slate-200 divide-y divide-slate-100 z-40">
+                            <div class="py-1">
+                                <button onclick="exportDocument('txt')" class="w-full text-left px-4 py-2.5 text-sm text-slate-700 hover:bg-slate-50 flex items-center gap-2.5">
+                                    <i class="fa-regular fa-file-lines text-slate-400"></i>
+                                    Download as .TXT
+                                </button>
+                                <button onclick="exportDocument('md')" class="w-full text-left px-4 py-2.5 text-sm text-slate-700 hover:bg-slate-50 flex items-center gap-2.5">
+                                    <i class="fa-brands fa-markdown text-slate-400"></i>
+                                    Download as .MD
+                                </button>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -105,13 +113,13 @@
         <section id="uploadSection" class="max-w-3xl mx-auto my-6 sm:my-12 transition-all">
             <div class="text-center mb-8">
                 <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-brand-50 text-brand-700 border border-brand-100 mb-3">
-                    <i class="fa-solid fa-check-circle"></i> 100% Free • No API Key Required
+                    <i class="fa-solid fa-check-circle"></i> 100% Free • English & Khmer Support
                 </span>
                 <h2 class="text-2xl sm:text-4xl font-bold text-slate-900 tracking-tight">
                     Polish your PDF documents in seconds.
                 </h2>
                 <p class="text-slate-600 mt-3 text-sm sm:text-base max-w-xl mx-auto">
-                    Upload any English PDF to extract text, detect spelling errors, fix grammar issues, and enhance vocabulary with instant one-click corrections.
+                    Upload an English or Khmer PDF to extract text, detect spelling and grammar issues, and apply one-click corrections.
                 </p>
             </div>
 
@@ -127,9 +135,13 @@
                     <button type="button" onclick="document.getElementById('pdfFileInput').click()" class="px-5 py-2.5 bg-brand-600 hover:bg-brand-700 text-white font-medium text-sm rounded-xl shadow-xs transition">
                         Select PDF File
                     </button>
-                    <button type="button" onclick="event.stopPropagation(); loadSamplePDF();" class="px-5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium text-sm rounded-xl transition flex items-center gap-2">
+                    <button type="button" onclick="event.stopPropagation(); loadSamplePDF('en-US');" class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium text-sm rounded-xl transition flex items-center gap-2">
                         <i class="fa-solid fa-flask text-brand-600"></i>
-                        Load Sample PDF Text
+                        English Sample
+                    </button>
+                    <button type="button" onclick="event.stopPropagation(); loadSamplePDF('km-KH');" class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium text-sm rounded-xl transition flex items-center gap-2">
+                        <i class="fa-solid fa-flask text-brand-600"></i>
+                        គំរូអត្ថបទខ្មែរ (Khmer Sample)
                     </button>
                 </div>
             </div>
@@ -147,9 +159,9 @@
             <!-- Direct Paste Box -->
             <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs">
                 <label for="directTextInput" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2">
-                    Paste or type English text to proofread
+                    Paste or type English / Khmer text to proofread
                 </label>
-                <textarea id="directTextInput" rows="4" class="w-full rounded-xl border border-slate-200 p-3 text-sm text-slate-800 focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-hidden transition resize-y" placeholder="Paste an essay, email, or report paragraph here to check spelling and grammar..."></textarea>
+                <textarea id="directTextInput" rows="4" class="w-full rounded-xl border border-slate-200 p-3 text-sm text-slate-800 focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-hidden transition resize-y khmer-text" placeholder="Paste English or Khmer text here (សូមបញ្ចូលអត្ថបទភាសាខ្មែរ ឬអង់គ្លេសនៅទីនេះ)..."></textarea>
                 <div class="mt-3 flex justify-end">
                     <button onclick="submitDirectText()" class="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white text-sm font-medium rounded-xl transition flex items-center gap-2">
                         <span>Proofread Text</span>
@@ -169,7 +181,7 @@
                         <i class="fa-solid fa-align-left"></i>
                     </div>
                     <div>
-                        <p class="text-xs font-medium text-slate-500">Total Words</p>
+                        <p class="text-xs font-medium text-slate-500">Words / Tokens</p>
                         <p id="statWords" class="text-xl font-bold text-slate-900">0</p>
                     </div>
                 </div>
@@ -245,13 +257,13 @@
                     <div class="relative min-h-[420px] max-h-[650px] overflow-y-auto p-6 sm:p-8 bg-white">
                         <div id="loadingOverlay" class="hidden absolute inset-0 bg-white/90 backdrop-blur-xs z-20 flex flex-col items-center justify-center p-6 text-center">
                             <div class="w-12 h-12 border-4 border-brand-100 border-t-brand-600 rounded-full animate-spin mb-4"></div>
-                            <h4 id="loadingTitle" class="text-base font-semibold text-slate-900">Analyzing English Grammar & Spelling...</h4>
-                            <p id="loadingSubtitle" class="text-xs text-slate-500 mt-1 max-w-xs">Checking every sentence via LanguageTool free proofreading engine.</p>
+                            <h4 id="loadingTitle" class="text-base font-semibold text-slate-900">Analyzing Grammar & Spelling...</h4>
+                            <p id="loadingSubtitle" class="text-xs text-slate-500 mt-1 max-w-xs">Checking text via LanguageTool Free API.</p>
                         </div>
 
-                        <div id="highlightedDocumentView" class="font-serif text-[15px] sm:text-base leading-relaxed text-slate-800 whitespace-pre-wrap selection:bg-brand-100"></div>
+                        <div id="highlightedDocumentView" class="font-serif text-[15px] sm:text-base leading-relaxed text-slate-800 whitespace-pre-wrap selection:bg-brand-100 khmer-text"></div>
 
-                        <textarea id="rawDocumentEditor" class="hidden w-full h-[460px] font-serif text-[15px] sm:text-base leading-relaxed text-slate-800 border border-slate-200 rounded-xl p-4 focus:ring-2 focus:ring-brand-500 outline-hidden resize-y"></textarea>
+                        <textarea id="rawDocumentEditor" class="hidden w-full h-[460px] font-serif text-[15px] sm:text-base leading-relaxed text-slate-800 border border-slate-200 rounded-xl p-4 focus:ring-2 focus:ring-brand-500 outline-hidden resize-y khmer-text"></textarea>
                     </div>
 
                     <!-- Page Navigation Footer -->
@@ -307,12 +319,11 @@
     <!-- Footer -->
     <footer class="border-t border-slate-200 bg-white py-4 mt-auto">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
-            <p>LexiProof — Free English Proofreading & PDF Document Polishing</p>
+            <p>LexiProof — Free English & Khmer PDF Proofreading</p>
             <p>Client-side PDF.js extraction • Powered by LanguageTool Free API</p>
         </div>
     </footer>
 
-    <!-- Application Script -->
     <script src="app.js"></script>
 </body>
 </html>
