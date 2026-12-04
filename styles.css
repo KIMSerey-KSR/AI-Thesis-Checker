@@ -1,4 +1,4 @@
-/* Custom Scrollbar for clean editorial look */
+/* Custom Scrollbar */
 ::-webkit-scrollbar {
     width: 6px;
     height: 6px;
@@ -17,11 +17,17 @@
     background: #94a3b8;
 }
 
+/* Khmer Typography Spacing (Prevents clipping of stacked subscripts & vowels) */
+.khmer-text {
+    font-family: 'Merriweather', 'Noto Sans Khmer', sans-serif;
+    line-height: 1.95;
+}
+
 /* Interactive Highlight Styles */
 .hl-span {
     cursor: pointer;
     border-radius: 4px;
-    padding: 1px 3px;
+    padding: 2px 4px;
     transition: all 0.15s ease-in-out;
     position: relative;
 }
